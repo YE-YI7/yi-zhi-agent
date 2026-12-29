@@ -1,0 +1,4 @@
+interface:
+  display_name: "益职岗位定制简历包"
+  short_description: "生成可复制简历、修改差异、真实性审计和面试雷达"
+  default_prompt: "按这个 JD 帮我定制简历，所有经历必须真实"

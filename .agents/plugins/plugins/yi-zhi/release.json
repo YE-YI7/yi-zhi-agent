@@ -1,0 +1,9 @@
+{
+  "schema_version": 1,
+  "product": "yi-zhi",
+  "channel": "stable",
+  "version": "0.8.8",
+  "released_at": "2026-10-19T06:44:07Z",
+  "update_url": "https://yizhioffer.com/agent",
+  "release_notes": "迁移至 yizhioffer.com：安装说明、版本检查和 TokenPay 应用归因使用新域。旧版用户请更新 Plugin 或重跑安装器；本地求职资料和现有密钥不迁移、不覆盖。"
+}

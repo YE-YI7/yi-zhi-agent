@@ -1,0 +1,4 @@
+interface:
+  display_name: "益职岗位决策卡"
+  short_description: "用真实经历证据决定岗位该优先投、补充后投还是放弃"
+  default_prompt: "这个岗位值得我投吗？这是 JD 和我的经历"

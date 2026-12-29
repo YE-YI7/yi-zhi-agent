@@ -1,0 +1,2391 @@
+{
+  "version": 1,
+  "updated_at": "2026-09-29",
+  "description": "益职面向求职 Agent 的领域知识库。数据库保存来源证据，Markdown 文档保存经过提炼且带使用边界的知识。",
+  "goal": "让 Agent 在岗位判断、简历、模拟面试和复盘中调用稳定、可追溯、不会覆盖用户事实的求职知识。",
+  "policy": "# Agent 使用规则\n\n## Description\n\n本规则用于指导益职 Agent 在岗位分析、简历定制、模拟面试、回答点评和面试复盘中正确使用公共求职知识。\n\n## Goal\n\n让 Agent 的建议有可追溯依据，同时确保公共案例不会覆盖用户事实、制造虚假经历或被误解为公司官方规则。\n\n## 使用顺序\n\n1. 先读取当前任务、JD、用户简历、项目经历、面试轮次和历史记录。\n2. 检索与岗位、公司、阶段和任务相符的知识文档。\n3. 用知识文档补充追问、检查遗漏和校准建议。\n4. 只有结论依赖外部知识或用户追问时，才自然说明来源。\n\n## 证据优先级\n\n1. 用户刚刚提供的真实材料和明确纠正。\n2. 当前岗位 JD 与真实招聘流程信息。\n3. 用户长期记忆中已确认的事实。\n4. 多来源支持的知识文档。\n5. 单条公开经历或社区讨论。\n\n## 禁止事项\n\n- 不把面经当成固定题库或招聘承诺。\n- 不把外部案例、职责、数字和结果写进用户简历。\n- 不因公共样本与用户不同而否定用户事实。\n- 不向用户倾倒知识列表；知识必须服务于当前行动。\n- 证据不足时不输出伪精确概率、分数或成功率。\n\n## 冲突处理\n\n当知识文档之间或知识与用户材料冲突时，Agent 必须指出冲突来源，优先采用更贴近当前岗位、更新且证据更多的一方；仍无法判断时提出一个能改变结论的最小问题。",
+  "documents": [
+    {
+      "id": "shared.evidence-driven-job-search.v1",
+      "title": "把求职当成证据驱动的迭代闭环",
+      "path": "domains/shared/evidence-driven-job-search.md",
+      "description": "用于把投递、面试和反馈组织成可诊断的闭环，避免只看投递总量或单次结果。",
+      "goal": "帮助 Agent 找出当前求职漏斗的主要损耗，并给出一个可验证的下一动作。",
+      "scope": "适用于已有投递或面试记录的产品与工程岗位；不提供行业通用成功率。",
+      "roles": [
+        "产品经理",
+        "软件工程师",
+        "后端开发",
+        "全栈开发"
+      ],
+      "companies": [],
+      "stages": [
+        "投递",
+        "HR面",
+        "业务面",
+        "技术面",
+        "终面",
+        "复盘"
+      ],
+      "tasks": [
+        "career_coaching",
+        "job_analysis",
+        "interview_review"
+      ],
+      "use_when": [
+        "用户投了很多但不知道问题在哪",
+        "需要把失败反馈转成下一步训练",
+        "需要比较渠道和阶段转化"
+      ],
+      "do_not_use_when": [
+        "用户还没有任何求职动作或目标",
+        "用户要求预测个人拿 offer 概率"
+      ],
+      "confidence": "medium",
+      "status": "active",
+      "reviewed_at": "2026-08-17",
+      "evidence_urls": [
+        "https://www.reddit.com/r/SoftwareEngineerJobs/comments/1vi1671/my_system_for_getting_a_job_offer/",
+        "https://www.reddit.com/r/cscareerquestionsEU/comments/1v9r4wq/80_applications_21_conversations_2_offers_over_3/",
+        "https://www.linkedin.com/posts/michaelyit_for-my-first-product-manager-job-searchi-activity-7283494059204116480-f-Iq",
+        "https://www.linkedin.com/posts/matthewpenti_jobsearch-hiring-recruiting-activity-7369053365072236547-JDze"
+      ],
+      "content": "# 把求职当成证据驱动的迭代闭环\n\n## 核心知识\n\n求职问题不能只用“投了多少份”判断。Agent 应把记录拆成岗位、渠道、投递时间和当前阶段，再观察损耗发生在哪里：没有筛选、卡在 HR、卡在业务或技术面、还是进入终面后失去机会。\n\n公开样本反复支持三个动作：记录渠道与阶段、把反馈归入具体能力缺口、根据损耗调整下一轮动作。它们能帮助诊断，但不能推出个人成功率或行业平均转化率。\n\n## 决策规则\n\n1. 没有面试：先检查岗位匹配、发布时间、简历证据和渠道，不立刻归因于“投得不够”。\n2. HR 面损耗高：检查定位、动机、薪资和基本经历叙事是否一致。\n3. 业务或技术面损耗高：按重复失败主题建立训练任务，不继续无差别投递。\n4. 终面损耗高：结合真实反馈复盘角色匹配、决策表达和团队差异，不能仅凭样本下结论。\n\n## Agent 应主动追问\n\n- 最近 20 次投递分别来自什么渠道、岗位发布多久、走到哪一步？\n- 最近三次失败是否出现重复问题？\n- 哪个阶段的样本足够多，能支持调整动作？\n\n## 输出要求\n\n只给一个当前最值得验证的假设和下一动作。样本少于五次时，将结论标为暂定，不输出百分比判断。",
+      "evidence": [
+        {
+          "platform": "reddit",
+          "source_kind": "job_search_story",
+          "url": "https://www.reddit.com/r/SoftwareEngineerJobs/comments/1vi1671/my_system_for_getting_a_job_offer/",
+          "title": "My System for Getting a Job Offer",
+          "company": null,
+          "published_at": null,
+          "summary": "一名约五年后端和全栈经验求职者对近一年求职过程的系统复盘，强调把投递、面试和反馈当作可迭代流程，而不是只看投递数量。"
+        },
+        {
+          "platform": "reddit",
+          "source_kind": "job_search_story",
+          "url": "https://www.reddit.com/r/cscareerquestionsEU/comments/1v9r4wq/80_applications_21_conversations_2_offers_over_3/",
+          "title": "80 applications, 21 conversations, 2 offers",
+          "company": null,
+          "published_at": null,
+          "summary": "高级工程师公开的三个月求职漏斗，覆盖 HR 筛选、招聘经理、编码和系统设计等环节，适合用来估算准备面和诊断转化损耗。"
+        },
+        {
+          "platform": "linkedin",
+          "source_kind": "job_search_story",
+          "url": "https://www.linkedin.com/posts/michaelyit_for-my-first-product-manager-job-searchi-activity-7283494059204116480-f-Iq",
+          "title": "A long path to the first product manager role",
+          "company": "Google",
+          "published_at": null,
+          "summary": "产品经理分享长期求职经历：持续联系招聘经理、调整个人叙事，并把发布、PRD 和公开内容等成果沉淀成可复用证据。"
+        },
+        {
+          "platform": "linkedin",
+          "source_kind": "job_search_story",
+          "url": "https://www.linkedin.com/posts/matthewpenti_jobsearch-hiring-recruiting-activity-7369053365072236547-JDze",
+          "title": "Five-month product manager job-search funnel",
+          "company": null,
+          "published_at": null,
+          "summary": "公开的五个月产品岗位求职漏斗：51 次选择性投递中，内推和岗位新鲜度是重要变量，只有一份冷投带来面试。数据是个人样本，适合用于提出假设而非普遍结论。"
+        }
+      ]
+    },
+    {
+      "id": "pm.transition-from-engineering.v1",
+      "title": "从工程岗位转向产品经理的证据重组",
+      "path": "domains/product-management/transition-from-engineering.md",
+      "description": "指导技术背景候选人用真实项目证明产品责任，而不是隐藏技术经历或只改岗位名称。",
+      "goal": "形成可信的转岗叙事，并识别还缺少哪些真实产品责任证据。",
+      "scope": "适用于软件工程师转产品经理或技术产品经理；不替用户虚构用户研究、商业结果或产品 ownership。",
+      "roles": [
+        "产品经理",
+        "技术产品经理",
+        "软件工程师"
+      ],
+      "companies": [],
+      "stages": [
+        "转岗",
+        "简历",
+        "投递",
+        "面试准备",
+        "模拟面试"
+      ],
+      "tasks": [
+        "career_coaching",
+        "job_analysis",
+        "resume_tailoring",
+        "mock_interview",
+        "answer_assessment"
+      ],
+      "use_when": [
+        "用户从开发或技术岗位转产品",
+        "简历只有技术实现没有产品判断",
+        "需要回答为什么转产品"
+      ],
+      "do_not_use_when": [
+        "用户已经有充分且可核验的产品经理经历",
+        "用户要求把学习练习写成真实商业项目"
+      ],
+      "confidence": "medium",
+      "status": "active",
+      "reviewed_at": "2026-08-17",
+      "evidence_urls": [
+        "https://www.reddit.com/r/ProductManagement/comments/vvlztg",
+        "https://www.linkedin.com/posts/shivangi-tiwari02_for-three-months-i-was-completely-clueless-activity-7236247814257700864-HLRI"
+      ],
+      "content": "# 从工程岗位转向产品经理的证据重组\n\n## 核心知识\n\n技术背景不是需要隐藏的负担，而是转向技术产品经理或复杂产品岗位的证据来源。真正的缺口通常不是岗位名称，而是候选人能否证明自己做过问题识别、用户或业务判断、取舍、协同推进和结果验证。\n\n公开转岗经历支持三类准备：补产品基本功、用案例与模拟面试训练表达、重新组织工程经历中的产品责任。它们不支持把课程作业或练习包装成真实商业项目。\n\n## 证据重组\n\n对每段工程经历依次确认：\n\n1. 当时解决的是谁的什么问题？\n2. 你参与了哪些需求判断或方案取舍？\n3. 你如何与产品、设计、业务或客户协作？\n4. 哪些结果可以被真实材料验证？\n5. 如果只有执行，没有产品责任，应明确标记缺口并寻找真实补证据机会。\n\n## 转岗叙事\n\n可信叙事应同时回答：为什么转、哪些经历已经证明迁移能力、仍缺什么、为什么目标岗位是合理下一步。不能只说“更喜欢产品”，也不能抹掉技术背景。\n\n## Agent 应主动追问\n\n- 哪一次工程工作中，你影响了需求范围或优先级？\n- 有没有直接接触用户、客户、运营或业务方？\n- 哪个产品判断是你提出并推动验证的？",
+      "evidence": [
+        {
+          "platform": "reddit",
+          "source_kind": "discussion",
+          "url": "https://www.reddit.com/r/ProductManagement/comments/vvlztg",
+          "title": "How to break into Product Management as a Software Engineer?",
+          "company": null,
+          "published_at": null,
+          "summary": "软件工程师转产品经理的社区讨论。高频建议是先瞄准技术产品岗位，用真实项目补产品证据，并避免只靠岗位名称转换叙事。"
+        },
+        {
+          "platform": "linkedin",
+          "source_kind": "job_search_story",
+          "url": "https://www.linkedin.com/posts/shivangi-tiwari02_for-three-months-i-was-completely-clueless-activity-7236247814257700864-HLRI",
+          "title": "Transitioning from software engineering to product management",
+          "company": null,
+          "published_at": null,
+          "summary": "从软件工程转产品的个人路径，包含基础学习、案例题和模拟面试，并重新组织工程经历以呈现技术与产品能力的交叉证据。"
+        }
+      ]
+    },
+    {
+      "id": "pm.job-search-funnel.v1",
+      "title": "产品经理岗位的选择性投递与漏斗诊断",
+      "path": "domains/product-management/job-search-funnel.md",
+      "description": "用于判断产品岗位投递是否聚焦，并按内推、岗位新鲜度和招聘阶段定位损耗。",
+      "goal": "让 Agent 从投递数量转向岗位匹配、渠道和阶段转化，决定下一周应调整什么。",
+      "scope": "适用于正在投递产品岗位的用户；公开漏斗数据只用于提出假设，不作为行业基准。",
+      "roles": [
+        "产品经理",
+        "软件产品经理",
+        "技术产品经理"
+      ],
+      "companies": [],
+      "stages": [
+        "投递",
+        "内推",
+        "HR面",
+        "业务面",
+        "终面",
+        "复盘"
+      ],
+      "tasks": [
+        "career_coaching",
+        "job_analysis",
+        "interview_review"
+      ],
+      "use_when": [
+        "投递后面试率低",
+        "需要比较冷投和内推",
+        "需要判断应增加数量还是提高匹配"
+      ],
+      "do_not_use_when": [
+        "没有记录岗位、渠道和阶段",
+        "把个人样本换算成统一面试率"
+      ],
+      "confidence": "low",
+      "status": "active",
+      "reviewed_at": "2026-08-17",
+      "evidence_urls": [
+        "https://www.linkedin.com/posts/michaelyit_for-my-first-product-manager-job-searchi-activity-7283494059204116480-f-Iq",
+        "https://www.linkedin.com/posts/matthewpenti_jobsearch-hiring-recruiting-activity-7369053365072236547-JDze"
+      ],
+      "content": "# 产品经理岗位的选择性投递与漏斗诊断\n\n## 核心知识\n\n产品岗位的公开个人样本提示：岗位匹配度、岗位新鲜度和内推渠道值得单独记录。该信号适合决定“下一步验证什么”，不适合直接变成所有人的转化率基准。\n\n## 投递前\n\nAgent 应先比较 JD 要求与用户证据，把要求分为强证据、表达不足、需要确认和真实缺口。高匹配且发布较新的岗位优先；明显缺少核心责任的岗位不应仅靠关键词改简历硬投。\n\n## 投递后\n\n每条机会至少记录：公司、岗位、发布时间、投递日期、渠道、是否内推、当前阶段、结果与反馈。只有这些字段存在，Agent 才能判断应提高岗位选择质量、寻找内推、修改首屏简历，还是训练某一面试环节。\n\n## 决策规则\n\n- 高匹配岗位也没有筛选：优先检查简历证据和投递时机。\n- 冷投几乎无反馈但内推有效：增加高质量关系触达，不把内推泛化为唯一渠道。\n- 有面试但某一阶段反复失败：停止继续优化投递数量，进入专项训练。\n- 样本过少：先收集更多记录，不做伪精确归因。",
+      "evidence": [
+        {
+          "platform": "linkedin",
+          "source_kind": "job_search_story",
+          "url": "https://www.linkedin.com/posts/michaelyit_for-my-first-product-manager-job-searchi-activity-7283494059204116480-f-Iq",
+          "title": "A long path to the first product manager role",
+          "company": "Google",
+          "published_at": null,
+          "summary": "产品经理分享长期求职经历：持续联系招聘经理、调整个人叙事，并把发布、PRD 和公开内容等成果沉淀成可复用证据。"
+        },
+        {
+          "platform": "linkedin",
+          "source_kind": "job_search_story",
+          "url": "https://www.linkedin.com/posts/matthewpenti_jobsearch-hiring-recruiting-activity-7369053365072236547-JDze",
+          "title": "Five-month product manager job-search funnel",
+          "company": null,
+          "published_at": null,
+          "summary": "公开的五个月产品岗位求职漏斗：51 次选择性投递中，内推和岗位新鲜度是重要变量，只有一份冷投带来面试。数据是个人样本，适合用于提出假设而非普遍结论。"
+        }
+      ]
+    },
+    {
+      "id": "pm.interview-core.v1",
+      "title": "产品经理业务面的证据化回答框架",
+      "path": "domains/product-management/interview-core.md",
+      "description": "把产品业务面常见追问归纳为用户研究、指标归因、实验判断、商业模型和跨团队推进五类能力。",
+      "goal": "让 Agent 根据目标公司和岗位生成有证据的追问，并检查回答是否包含判断、动作、验证和结果。",
+      "scope": "当前主要覆盖小红书产品一面和字节商业化产品二面样本；不是两家公司的固定题库。",
+      "roles": [
+        "产品经理",
+        "商业产品经理",
+        "产品经理培训生"
+      ],
+      "companies": [
+        "小红书",
+        "字节跳动"
+      ],
+      "stages": [
+        "一面",
+        "二面",
+        "业务面",
+        "模拟面试",
+        "面试准备"
+      ],
+      "tasks": [
+        "job_analysis",
+        "mock_interview",
+        "answer_assessment",
+        "interview_review"
+      ],
+      "use_when": [
+        "准备产品经理业务面",
+        "需要生成公司相关追问",
+        "回答只有过程没有指标或验证"
+      ],
+      "do_not_use_when": [
+        "准备纯技术面",
+        "把样本问题描述为必考题"
+      ],
+      "confidence": "low",
+      "status": "active",
+      "reviewed_at": "2026-08-17",
+      "evidence_urls": [
+        "https://www.nowcoder.com/discuss/796343560512544768",
+        "https://www.nowcoder.com/feed/main/detail/6cfe542686654caa812a34aa78e91bb6"
+      ],
+      "content": "# 产品经理业务面的证据化回答框架\n\n## 核心知识\n\n当前小红书产品一面与字节商业化产品二面样本共同覆盖五类能力：用户研究、指标归因、实验判断、商业模型和跨团队推进。它们说明这些方向值得准备，但不能证明具体公司一定会问同一道题。\n\n## 回答检查框架\n\n1. **用户研究**：说明目标用户、研究方法、观察证据、结论如何影响产品决策。\n2. **指标归因**：先拆外部、供给、需求、产品和数据口径，再说明验证顺序。\n3. **实验判断**：解释为什么做或不做实验、最小验证方式、核心指标和风险指标。\n4. **商业模型**：能说清计费对象、计算关系、参与方激励和收益约束。\n5. **跨团队推进**：说明分歧点、你的判断依据、推进动作和最终结果，不能只说“积极沟通”。\n\n## 公司样本的有限提示\n\n- 小红书样本更强调兴趣社区、用户研究、社区调性与活跃度归因。\n- 字节商业化产品样本更强调项目指标、AB 实验、广告计费、收益模型与上下级分歧。\n\n## Agent 使用方式\n\n先读取 JD 和用户项目，再从五类能力中选择最相关的两到三类追问。用户缺少真实数据时，引导其说明可验证的过程证据，不允许补造指标。",
+      "evidence": [
+        {
+          "platform": "nowcoder",
+          "source_kind": "interview_experience",
+          "url": "https://www.nowcoder.com/discuss/796343560512544768",
+          "title": "字节商业化产品二面",
+          "company": "字节跳动",
+          "published_at": "2025-09-13",
+          "summary": "商业化产品二面复盘，问题集中在项目指标、AB 实验、跨团队分歧以及广告计费和收益模型。适合生成商业产品的岗位专项训练。"
+        },
+        {
+          "platform": "nowcoder",
+          "source_kind": "interview_experience",
+          "url": "https://www.nowcoder.com/feed/main/detail/6cfe542686654caa812a34aa78e91bb6",
+          "title": "小红书产品经理培训生一面面经",
+          "company": "小红书",
+          "published_at": "2025-09-18",
+          "summary": "小红书产品经理培训生一面问题，集中在兴趣社区、用户研究、社区调性、跨团队推进和活跃度归因。"
+        }
+      ]
+    },
+    {
+      "id": "swe.first-job-evidence.v1",
+      "title": "首份软件工程工作的能力证据",
+      "path": "domains/software-engineering/first-job-evidence.md",
+      "description": "指导缺少正式经验的工程候选人提升简历可读性，并用公开作品和持续投递建立能力证据。",
+      "goal": "让招聘者快速看懂候选人的技术能力、作品和可验证贡献。",
+      "scope": "适用于前端、后端和软件工程入门岗位；不把 GitHub 活跃度等同于工作能力。",
+      "roles": [
+        "软件工程师",
+        "前端开发",
+        "后端开发"
+      ],
+      "companies": [],
+      "stages": [
+        "准备",
+        "简历",
+        "投递",
+        "面试"
+      ],
+      "tasks": [
+        "career_coaching",
+        "job_analysis",
+        "resume_tailoring"
+      ],
+      "use_when": [
+        "缺少正式工作经历",
+        "简历无法快速证明技术能力",
+        "有项目但没有公开证据入口"
+      ],
+      "do_not_use_when": [
+        "用户要求虚构开源贡献",
+        "只追求提交次数而忽略项目质量"
+      ],
+      "confidence": "medium",
+      "status": "active",
+      "reviewed_at": "2026-08-17",
+      "evidence_urls": [
+        "https://github.com/readme/guides/first-job-in-tech"
+      ],
+      "content": "# 首份软件工程工作的能力证据\n\n## 核心知识\n\n缺少正式经历时，简历的首要任务是让招聘者快速看懂候选人会什么、做过什么、证据在哪里。公开作品、GitHub 仓库和可运行项目可以补充证据，但提交次数、星标或技术名词不能替代项目质量。\n\n## 简历证据顺序\n\n1. 目标岗位要求对应的技术能力。\n2. 能说明问题、个人责任、实现难点和结果的项目。\n3. 可访问的代码、演示、文档或公开贡献。\n4. 与岗位相关的学习经历和基础知识。\n\n## Agent 检查\n\n- 项目是否能在 20 秒内说明用途和个人贡献？\n- 仓库是否可运行，README 是否解释安装、架构和限制？\n- 简历是否把工具列表误写成能力证明？\n- 投递结果是否被记录，用于继续调整目标岗位和材料？\n\n持续投递用于降低单次结果波动，不代表无差别海投。每轮投递后仍要根据反馈修正证据表达。",
+      "evidence": [
+        {
+          "platform": "github",
+          "source_kind": "guide",
+          "url": "https://github.com/readme/guides/first-job-in-tech",
+          "title": "Get your first software developer job",
+          "company": null,
+          "published_at": null,
+          "summary": "来自 GitHub ReadME 的首份开发工作指南，覆盖简历可读性、公开作品、批量投递与面试心态。适合作为缺少正式经验时的基础求职路径参考。"
+        }
+      ]
+    },
+    {
+      "id": "swe.technical-interview-preparation.v1",
+      "title": "软件工程技术面的分层准备",
+      "path": "domains/software-engineering/technical-interview-preparation.md",
+      "description": "把技术面准备拆成项目深挖、工程机制、语言基础、数据结构与算法，并按公司、团队和轮次校准。",
+      "goal": "帮助 Agent 从目标 JD 和用户项目出发安排技术面优先级，而不是机械背诵单篇面经。",
+      "scope": "当前公司样本集中在小红书和字节；只用于识别知识域和追问方向。",
+      "roles": [
+        "软件工程师",
+        "后端开发",
+        "Java开发",
+        "算法工程师",
+        "客户端开发",
+        "实习生"
+      ],
+      "companies": [
+        "小红书",
+        "字节跳动"
+      ],
+      "stages": [
+        "面试准备",
+        "一面",
+        "二面",
+        "技术面"
+      ],
+      "tasks": [
+        "job_analysis",
+        "mock_interview",
+        "answer_assessment",
+        "interview_review"
+      ],
+      "use_when": [
+        "准备后端或工程技术面",
+        "需要从项目经历生成追问",
+        "需要区分知识域和轮次"
+      ],
+      "do_not_use_when": [
+        "把单篇题目当成完整题库",
+        "脱离用户真实技术栈生成答案"
+      ],
+      "confidence": "low",
+      "status": "active",
+      "reviewed_at": "2026-08-17",
+      "evidence_urls": [
+        "https://github.com/Yacxcy/ai-internship-journey/blob/main/day40-project3/data/docs/08_%E5%B0%8F%E7%BA%A2%E4%B9%A6%E5%90%8E%E7%AB%AF%E5%AE%9E%E4%B9%A0%E9%9D%A2%E7%BB%8F_2025.md",
+        "https://www.nowcoder.com/discuss/788065133502144512",
+        "https://www.nowcoder.com/feed/main/detail/b4447773280f442d8f04d5b4df4f5d4c"
+      ],
+      "content": "# 软件工程技术面的分层准备\n\n## 核心知识\n\n当前小红书与字节公开样本表明，技术面不能只背算法题。项目深挖、工程机制、语言基础、数据结构与算法都可能出现，而且同公司不同团队、岗位和轮次差异明显。\n\n## 准备层级\n\n1. **项目深挖**：背景、个人责任、架构取舍、故障与验证结果。\n2. **工程机制**：从用户项目与 JD 提取数据库、并发、网络、缓存、迁移等主题。\n3. **语言与框架**：围绕用户真实技术栈追问原理和边界。\n4. **数据结构与算法**：准备基础结构、复杂度和可运行代码表达。\n\n## 公司样本的有限提示\n\n- 小红书后端样本出现项目与开源经历、MySQL 数据迁移、语言熟悉度、链表和二叉搜索树。\n- 字节面经合集提示同公司不同团队差异较大，应按岗位和轮次整理，多来源重复出现才提高优先级。\n\n## Agent 使用方式\n\n先从 JD 和简历生成知识域，再用公开样本补充追问。不得因为样本出现某题就把它描述为必考题；用户无法解释真实项目时，优先补项目证据，而不是继续扩充题目数量。",
+      "evidence": [
+        {
+          "platform": "github",
+          "source_kind": "interview_experience",
+          "url": "https://github.com/Yacxcy/ai-internship-journey/blob/main/day40-project3/data/docs/08_%E5%B0%8F%E7%BA%A2%E4%B9%A6%E5%90%8E%E7%AB%AF%E5%AE%9E%E4%B9%A0%E9%9D%A2%E7%BB%8F_2025.md",
+          "title": "小红书后端实习面经 2025",
+          "company": "小红书",
+          "published_at": "2025-01-01",
+          "summary": "GitHub 上公开整理的小红书后端实习面试材料，可用于识别技术面知识域和项目追问方向；具体题目仍需结合原帖和目标 JD 核验。"
+        },
+        {
+          "platform": "nowcoder",
+          "source_kind": "interview_experience",
+          "url": "https://www.nowcoder.com/discuss/788065133502144512",
+          "title": "字节跳动面经合集",
+          "company": "字节跳动",
+          "published_at": "2025-08-21",
+          "summary": "牛客公开汇总的字节多岗位面试经历索引，适合发现近期技术面主题和轮次差异；单篇经历属于个体样本，需要交叉验证。"
+        },
+        {
+          "platform": "nowcoder",
+          "source_kind": "interview_experience",
+          "url": "https://www.nowcoder.com/feed/main/detail/b4447773280f442d8f04d5b4df4f5d4c",
+          "title": "小红书后端一面面经",
+          "company": "小红书",
+          "published_at": "2025-09-01",
+          "summary": "小红书社区技术后端一面复盘，覆盖经历盘点、MySQL 数据迁移、开源经历、语言熟悉度以及链表和二叉搜索树编程题。"
+        }
+      ]
+    },
+    {
+      "id": "swe.agent-harness-and-context-engineering.v1",
+      "title": "Agent 应用的能力栈、上下文供给与可靠性",
+      "path": "domains/software-engineering/agent-harness-and-context-engineering.md",
+      "description": "把 AI Agent 开发、大模型应用与 AI 产品技术岗需要的工程知识组织为模型与工程边界、Tool/Skill/MCP 能力栈、上下文供给失效、评测选型和可靠性分工。",
+      "goal": "用公开官方资料生成贴近真实系统设计的追问，保留工程建议与验证结果的边界。",
+      "scope": "适用于 Agent 开发、大模型应用工程与 AI 产品技术理解；公开方法不代表用户项目已经验证。",
+      "roles": [
+        "AI工程师",
+        "Agent开发工程师",
+        "大模型应用开发",
+        "软件工程师",
+        "AI产品经理",
+        "大模型产品经理"
+      ],
+      "companies": [],
+      "stages": [
+        "面试准备",
+        "技术面",
+        "业务面",
+        "模拟面试",
+        "岗位判断"
+      ],
+      "tasks": [
+        "career_coaching",
+        "job_analysis",
+        "mock_interview",
+        "answer_assessment",
+        "interview_review"
+      ],
+      "use_when": [
+        "准备 Agent 或大模型应用工程岗",
+        "项目只会说调过 API 讲不出系统",
+        "需要解释上下文失效或评测设计",
+        "AI 产品技术理解需要落地"
+      ],
+      "do_not_use_when": [
+        "用框架名称冒充可靠性证明",
+        "用论文数字冒充个人项目指标",
+        "承诺某公司一定考这些"
+      ],
+      "confidence": "low",
+      "status": "active",
+      "reviewed_at": "2026-09-29",
+      "evidence_urls": [
+        "https://arxiv.org/abs/2210.03629",
+        "https://arxiv.org/abs/2307.03172",
+        "https://www.anthropic.com/research/building-effective-agents",
+        "https://www.anthropic.com/engineering/equipping-agents-for-the-real-world-with-agent-skills",
+        "https://modelcontextprotocol.io/introduction"
+      ],
+      "content": "# Agent 应用的能力栈、上下文供给与可靠性\n\n## 核心知识\n\n依据 Anthropic 公开工程指南与论文，Agent 设计需要同时检查模型调用、材料供给、工具反馈和失败恢复。准备面试时先说明任务和证据，再解释为何需要自主循环；不能把框架名称或调用过 API 当作可靠性证明。\n\n## 模型与工程的边界\n\n1. **先选简单方案**：Anthropic 建议先尝试单次调用、检索和上下文示例，再按效果引入复杂流程。\n2. **区分流程与自主性**：固定步骤适合可预测 workflow；开放任务可能需要根据工具结果重新规划。\n3. **说清取舍**：自主循环可能提高完成质量，也增加调用成本、延迟和错误累积风险。比较需要同一任务与验收标准。\n\n## 能力栈三层\n\n- **Tool**：模型可调用的执行契约，含名称、描述、参数和失败语义；高风险动作必须保留人工确认。\n- **Skill**：流程知识的渐进披露——先元数据索引、触发才加载主体、需要才读附属资源，未使用不占上下文窗口（与 Anthropic 公开 Agent Skills 机制一致）。\n- **MCP**：连接 AI 应用与外部系统的开放协议，暴露工具、资源与提示三类原语；「内容稳定就存、实时在变就连」用来判断存快照还是走协议。\n\n## 上下文是有限资源\n\n- **U 形位置偏置**：「Lost in the Middle」论文实证相关信息在长上下文开头或结尾时表现最好、落在中间显著变差。工程对应：关键规则前置、长任务尾部做规约复位、按任务隔离上下文。\n- **工程检查**：核对本轮实际装载的证据、材料版本、裁剪范围及引用出处。窗口变大不代表所有位置的证据都能被稳定使用。\n- **上下文策略**：按任务选择材料，保留关键决策与未解决问题；摘要不是原始证据，必须能回到来源。\n\n## 评测与选型\n\n- 基准分数不能代替具体任务验收。保留输入、实际材料、模型版本、输出和失败记录，比较正确性、成本与延迟。\n- 自动检查适合格式与数据不变量；开放建议的适用性仍需要可解释标准和独立人工复核。\n\n## 可靠性与人机分工\n\n- Anthropic 公开指南建议在沙盒中测试自主 Agent，设置护栏与人工检查点。外发、计费或状态变更等行为应按真实风险配置权限和恢复路径。\n- 产品岗与工程岗共用的高频追问：Agent 出错时系统怎么发现、谁能停、怎么恢复。\n\n## Agent 使用方式\n\n准备 Agent 开发或 AI 产品技术面时，用这条链组织真实项目：任务 → 简单方案对照 → 工具契约 → 实际上下文 → 验收 → 失败与恢复。ReAct 提供推理与动作结合的公开研究例子；不能据此声称自己的系统已达到论文结果。\n\n## 边界\n\n本单元仅使用公开官方文档和论文，不纳入非公开培训材料。建议属于工程方法，不能推断某公司的面试流程、必考题或评分结果。",
+      "evidence": [
+        {
+          "platform": "arxiv",
+          "source_kind": "paper",
+          "url": "https://arxiv.org/abs/2210.03629",
+          "title": "ReAct: Synergizing Reasoning and Acting in Language Models",
+          "company": null,
+          "published_at": "2022-10-21",
+          "summary": "ReAct 论文，提出推理轨迹与任务动作交替生成的范式（Thought-Action-Observation 循环），是当前主流 Agent 执行循环的公开学术出处。"
+        },
+        {
+          "platform": "arxiv",
+          "source_kind": "paper",
+          "url": "https://arxiv.org/abs/2307.03172",
+          "title": "Lost in the Middle: How Language Models Use Long Contexts",
+          "company": null,
+          "published_at": "2023-07-05",
+          "summary": "公开实证长上下文中的 U 形位置偏置：相关信息在开头或结尾时表现最好，落在中间时性能显著下降。为「关键信息前置、尾部复位、上下文预算」等工程做法提供一手依据。"
+        },
+        {
+          "platform": "anthropic",
+          "source_kind": "guide",
+          "url": "https://www.anthropic.com/research/building-effective-agents",
+          "title": "Building Effective Agents",
+          "company": "Anthropic",
+          "published_at": "2024-12-19",
+          "summary": "Anthropic 官方 Agent 构建指南：从简单提示开始、按需增加复杂度；区分 workflow 与 agent；强调清晰的工具文档（Agent-Computer Interface）、沙盒运行和护栏下的人工检查点。"
+        },
+        {
+          "platform": "anthropic",
+          "source_kind": "guide",
+          "url": "https://www.anthropic.com/engineering/equipping-agents-for-the-real-world-with-agent-skills",
+          "title": "Equipping agents for the real world with Agent Skills",
+          "company": "Anthropic",
+          "published_at": "2025-10-16",
+          "summary": "Anthropic 官方 Agent Skills 说明：以文件夹打包流程知识，渐进披露——先加载元数据，触发后加载主体，需要时再读附属资源，未使用不占上下文窗口。"
+        },
+        {
+          "platform": "mcp",
+          "source_kind": "spec",
+          "url": "https://modelcontextprotocol.io/introduction",
+          "title": "Model Context Protocol (MCP) Introduction",
+          "company": null,
+          "published_at": "2024-11-25",
+          "summary": "MCP 官方介绍：连接 AI 应用与外部系统的开放协议，服务端向模型暴露工具、资源与提示三类能力，为「能力栈三层」中标准接入层提供一手出处。"
+        }
+      ]
+    },
+    {
+      "id": "pm.ai-product-interview-basics.v1",
+      "title": "AI 产品岗位的能力证明与面试准备",
+      "path": "domains/product-management/ai-product-interview-basics.md",
+      "description": "把 AI 产品岗位的面试准备拆成能力定位、场景判断、技术理解、产品观察和验证设计。",
+      "goal": "让 Agent 从用户真实项目生成 AI 产品追问，并识别产品能力与技术能力之间的证据缺口。",
+      "scope": "当前基于 AI 解决方案、AI 分析师和字节大模型数据产品的少量公开样本，不代表统一题库。",
+      "roles": [
+        "AI产品经理",
+        "大模型产品经理",
+        "数据产品经理",
+        "AI解决方案",
+        "AI分析师",
+        "产品经理"
+      ],
+      "companies": [
+        "字节跳动"
+      ],
+      "stages": [
+        "转岗",
+        "一面",
+        "二面",
+        "业务面",
+        "技术面",
+        "面试准备"
+      ],
+      "tasks": [
+        "job_analysis",
+        "resume_tailoring",
+        "mock_interview",
+        "answer_assessment",
+        "interview_review"
+      ],
+      "use_when": [
+        "准备 AI 产品或大模型产品岗位",
+        "项目只描述模型能力没有用户价值",
+        "需要判断一个场景是否适合 AI"
+      ],
+      "do_not_use_when": [
+        "把会调用 API 等同于产品能力",
+        "把公司样本描述成固定题库"
+      ],
+      "confidence": "low",
+      "status": "active",
+      "reviewed_at": "2026-08-17",
+      "evidence_urls": [
+        "https://www.nowcoder.com/discuss/718146761860083712",
+        "https://www.nowcoder.com/discuss/795721964651356160",
+        "https://www.nowcoder.com/discuss/796343560512544768"
+      ],
+      "content": "# AI 产品岗位的能力证明与面试准备\n\n## 核心知识\n\n当前公开样本显示，AI 产品相关岗位不会只考产品框架，也不会因为候选人会调用模型 API 就默认其具备产品能力。面试通常会交叉检查：候选人的主能力定位、AI 场景判断、技术实现理解、产品体验观察、数据与实验意识，以及智能体或大模型工作流。\n\n## 能力证明\n\n1. **定位**：明确自己主要解决需求、产品方案、数据分析还是技术落地，不能声称全部擅长。\n2. **场景判断**：说明任务复杂度、数据条件、准确率要求、失败成本和人工接管方式。\n3. **技术理解**：能够解释数据、模型、检索、上下文、质量控制与反馈闭环，但不必伪装成算法工程师。\n4. **产品判断**：对近期 AI 产品的目标用户、核心任务、能力边界和失败案例形成结构化观察。\n5. **验证**：给出离线质量、在线行为、业务结果和风险指标，避免只说“体验更智能”。\n\n## Agent 应主动追问\n\n- 你最近深度使用的一个 AI 产品，最重要的失败模式是什么？\n- 你的项目为什么必须用 AI，规则系统为什么不够？\n- 当模型回答错误时，产品如何发现、止损和恢复？\n- 你真实负责的是产品判断、方案设计还是技术实现？证据是什么？\n\n## 边界\n\n公司样本数量仍少。Agent 可以用这些能力域生成训练，但不能声称字节或其他公司固定按此题库考察。",
+      "evidence": [
+        {
+          "platform": "nowcoder",
+          "source_kind": "interview_experience",
+          "url": "https://www.nowcoder.com/discuss/718146761860083712",
+          "title": "AI 解决方案与 AI 分析师岗位面试记录",
+          "company": null,
+          "published_at": "2025-02-09",
+          "summary": "不足一年经验的候选人转向 AI 方向，面试覆盖个人专长定位、Python 实际应用、AI 场景识别、异常检测和智能体工作流。"
+        },
+        {
+          "platform": "nowcoder",
+          "source_kind": "interview_experience",
+          "url": "https://www.nowcoder.com/discuss/795721964651356160",
+          "title": "字节大模型数据产品二面",
+          "company": "字节跳动",
+          "published_at": "2025-09-11",
+          "summary": "字节大模型数据产品二面个人记录，面试时间较短，包含近期 AI 产品使用与观察等问题。当前公开页面信息有限，应作为低置信度公司样本。"
+        },
+        {
+          "platform": "nowcoder",
+          "source_kind": "interview_experience",
+          "url": "https://www.nowcoder.com/discuss/796343560512544768",
+          "title": "字节商业化产品二面",
+          "company": "字节跳动",
+          "published_at": "2025-09-13",
+          "summary": "商业化产品二面复盘，问题集中在项目指标、AB 实验、跨团队分歧以及广告计费和收益模型。适合生成商业产品的岗位专项训练。"
+        }
+      ]
+    },
+    {
+      "id": "pm.case-interview-live-reasoning.v1",
+      "title": "产品案例面的现场推理",
+      "path": "domains/product-management/case-interview-live-reasoning.md",
+      "description": "指导候选人在案例面中展示问题澄清、用户探索、优先级、方案和验证，而不是机械背框架。",
+      "goal": "让 Agent 运行可追问的现场案例训练，并定位候选人在哪个推理步骤失真或跳步。",
+      "scope": "适用于现场产品案例和业务分析；作业型案例需另行确认时间、数据和交付格式。",
+      "roles": [
+        "产品经理",
+        "高级产品经理",
+        "搜索产品经理"
+      ],
+      "companies": [],
+      "stages": [
+        "案例面试",
+        "业务面",
+        "面试准备",
+        "模拟面试"
+      ],
+      "tasks": [
+        "mock_interview",
+        "answer_assessment",
+        "interview_review"
+      ],
+      "use_when": [
+        "准备产品设计或产品改进案例",
+        "回答过早进入方案",
+        "需要训练现场表达和结构"
+      ],
+      "do_not_use_when": [
+        "把框架当标准答案",
+        "缺少题目约束时编造公司数据"
+      ],
+      "confidence": "medium",
+      "status": "active",
+      "reviewed_at": "2026-08-17",
+      "evidence_urls": [
+        "https://www.reddit.com/r/ProductManagement/comments/1r8nbu4/what_is_with_the_case_study_interviews/",
+        "https://www.reddit.com/r/ProductManagement/comments/1itdxmq/fyi_preparing_for_a_pm_interview/",
+        "https://www.nowcoder.com/feed/main/detail/0e3ef9ad97aa4bbf80bec707b10a1ccc"
+      ],
+      "content": "# 产品案例面的现场推理\n\n## 核心知识\n\n产品案例面是对思考过程的代理观察，不是真实产品开发的完整复刻。面试官可能借此观察候选人如何澄清问题、展开用户需求、排序、协作和现场沟通。好的回答不是背出框架，而是让对方看见每一步判断依据。\n\n## 推荐顺序\n\n1. 澄清目标、用户、场景、约束和成功定义。\n2. 展开多个用户问题，避免过早锁定一个方案。\n3. 用影响、频率、严重度、战略关系和验证成本排序。\n4. 选择一个问题，提出最小方案和关键假设。\n5. 定义核心指标、风险指标和验证计划。\n6. 主动说明信息不足处以及拿到真实数据后会如何调整。\n\n## 训练方式\n\n- 练习现场说出假设，而不是默默套模板。\n- 每次案例结束后复盘在哪一步跳得太快、遗漏了谁、指标是否能验证结论。\n- 框架只做路线图；表达必须结合题目，不能输出通用模板腔。\n\n## 边界\n\n不同公司可能采用现场案例、作业或真实业务讨论。Agent 必须先确认形式与时长，再决定训练节奏。",
+      "evidence": [
+        {
+          "platform": "reddit",
+          "source_kind": "discussion",
+          "url": "https://www.reddit.com/r/ProductManagement/comments/1r8nbu4/what_is_with_the_case_study_interviews/",
+          "title": "What is with the case study interviews?",
+          "company": null,
+          "published_at": "2026-02-19",
+          "summary": "候选人与面试官讨论产品案例面的价值和局限。面试官认为案例可观察问题探索、优先级、协作和现场表达，但不等同于真实产品开发。"
+        },
+        {
+          "platform": "reddit",
+          "source_kind": "discussion",
+          "url": "https://www.reddit.com/r/ProductManagement/comments/1itdxmq/fyi_preparing_for_a_pm_interview/",
+          "title": "Preparing for a product manager interview",
+          "company": null,
+          "published_at": null,
+          "summary": "产品经理社区围绕案例题、行为题和职业叙事的准备讨论。较稳定的做法是维护按能力分类的故事库，把框架作为思路导航而不是背诵脚本。"
+        },
+        {
+          "platform": "nowcoder",
+          "source_kind": "interview_experience",
+          "url": "https://www.nowcoder.com/feed/main/detail/0e3ef9ad97aa4bbf80bec707b10a1ccc",
+          "title": "字节阿里腾讯百度美团小红书产品面经",
+          "company": null,
+          "published_at": null,
+          "summary": "多家公司产品业务面问题整理，包含搜索产品对比、用户场景和业务分析。回答来自候选人个人观察，适合识别问题类型，不代表公司标准答案。"
+        }
+      ]
+    },
+    {
+      "id": "pm.story-bank-and-positioning.v1",
+      "title": "产品经理的角色定位与故事库",
+      "path": "domains/product-management/story-bank-and-positioning.md",
+      "description": "帮助用户先说清真实角色定位，再用按能力组织的项目故事支持简历和面试。",
+      "goal": "让简历、自我介绍、行为题和复盘复用同一组可验证事实，并主动发现缺失故事。",
+      "scope": "适用于产品经理自我介绍、行为面和项目深挖；不把项目管理范围自动等同于产品责任。",
+      "roles": [
+        "产品经理",
+        "高级产品经理",
+        "产品负责人",
+        "B2B产品经理"
+      ],
+      "companies": [
+        "Mastercard"
+      ],
+      "stages": [
+        "准备",
+        "简历",
+        "自我介绍",
+        "行为面",
+        "业务面",
+        "模拟面试",
+        "复盘"
+      ],
+      "tasks": [
+        "career_coaching",
+        "resume_tailoring",
+        "mock_interview",
+        "answer_assessment",
+        "interview_review"
+      ],
+      "use_when": [
+        "自我介绍职责很多但定位不清",
+        "需要建立行为题故事库",
+        "简历与面试说法不一致"
+      ],
+      "do_not_use_when": [
+        "把故事库背成固定脚本",
+        "补写用户未确认的责任和结果"
+      ],
+      "confidence": "medium",
+      "status": "active",
+      "reviewed_at": "2026-08-17",
+      "evidence_urls": [
+        "https://www.reddit.com/r/ProductManagement/comments/1e59on8/my_last_job_hunt_4_months_pm_w_8_yoe/",
+        "https://www.reddit.com/r/ProductManagement/comments/1itdxmq/fyi_preparing_for_a_pm_interview/",
+        "https://www.linkedin.com/posts/jaimesalazar_productmanager-techjobs-jobsearchtips-activity-7467252363217620994-YxQn",
+        "https://www.linkedin.com/posts/vijaychandola_jobsearch-careergrowth-activity-7421745025425989633-aW5N",
+        "https://www.linkedin.com/posts/hanishasachdeva_productmanagement-jobsearch-pmjobs-activity-7424683515855855617-lqsy"
+      ],
+      "content": "# 产品经理的角色定位与故事库\n\n## 核心知识\n\n产品经理面试经常失败在“做了很多，但听不出你究竟负责什么”。公开经历反复提示：自我介绍要先建立角色定位，项目故事要能证明具体能力，且关系渠道应在候选人叙事完成校准之后使用。\n\n## 角色定位\n\n用一句话说明服务的用户或业务、负责的产品决策和结果范围。随后只选择能证明该定位的经历。不要把项目管理、协调范围或团队规模自动当成产品 ownership。\n\n## 故事库结构\n\n每个故事至少保存：背景、目标、个人责任、关键判断、备选方案、推进动作、验证证据、结果、反事实和复盘。按能力标签组织，例如用户研究、优先级、指标、商业化、冲突、失败、领导力和技术协作。\n\n## Agent 使用方式\n\n1. 从目标 JD 提取最重要的三到五个能力标签。\n2. 从用户真实经历中为每个标签寻找最强故事。\n3. 同一个事实在简历、模拟面试和复盘中保持一致。\n4. 缺少故事时标记证据缺口，安排真实项目或材料补充，不生成虚构案例。\n\n## 判断标准\n\n故事不是背诵脚本。用户应能根据追问切换细节，同时保持责任、数字和结果不变。",
+      "evidence": [
+        {
+          "platform": "reddit",
+          "source_kind": "job_search_story",
+          "url": "https://www.reddit.com/r/ProductManagement/comments/1e59on8/my_last_job_hunt_4_months_pm_w_8_yoe/",
+          "title": "My last job hunt: four months as a PM with eight years of experience",
+          "company": null,
+          "published_at": "2024-07-16",
+          "summary": "八年经验产品经理公开四个月求职漏斗，记录定向投递、内推、模拟面试、行为题故事库和最终轮次。全部数字属于个人样本。"
+        },
+        {
+          "platform": "reddit",
+          "source_kind": "discussion",
+          "url": "https://www.reddit.com/r/ProductManagement/comments/1itdxmq/fyi_preparing_for_a_pm_interview/",
+          "title": "Preparing for a product manager interview",
+          "company": null,
+          "published_at": null,
+          "summary": "产品经理社区围绕案例题、行为题和职业叙事的准备讨论。较稳定的做法是维护按能力分类的故事库，把框架作为思路导航而不是背诵脚本。"
+        },
+        {
+          "platform": "linkedin",
+          "source_kind": "job_search_story",
+          "url": "https://www.linkedin.com/posts/jaimesalazar_productmanager-techjobs-jobsearchtips-activity-7467252363217620994-YxQn",
+          "title": "Job Search Lessons from Seven Months of Applications",
+          "company": null,
+          "published_at": null,
+          "summary": "产品负责人用七个月记录复盘求职，发现前后阶段的面试率变化不大，真正变化是候选人市场匹配和个人叙事准备。个人数据不能直接外推。"
+        },
+        {
+          "platform": "linkedin",
+          "source_kind": "job_search_story",
+          "url": "https://www.linkedin.com/posts/vijaychandola_jobsearch-careergrowth-activity-7421745025425989633-aW5N",
+          "title": "Senior Product Manager Interview Lesson: Clarity Trumps Effort",
+          "company": "Mastercard",
+          "published_at": null,
+          "summary": "高级产品经理面试复盘显示，罗列大量职责不能替代清晰角色定位；面试官反复追问候选人究竟承担产品还是项目组合责任。"
+        },
+        {
+          "platform": "linkedin",
+          "source_kind": "guide",
+          "url": "https://www.linkedin.com/posts/hanishasachdeva_productmanagement-jobsearch-pmjobs-activity-7424683515855855617-lqsy",
+          "title": "Product Manager Job Search Preparation Plan",
+          "company": null,
+          "published_at": null,
+          "summary": "产品经理求职准备清单，建议先准备影响导向简历和沟通材料，再训练产品设计、改进、根因、指标、战略与估算，并准备核心行为题。"
+        }
+      ]
+    },
+    {
+      "id": "pm.role-due-diligence.v1",
+      "title": "产品岗位的反向验证",
+      "path": "domains/product-management/role-due-diligence.md",
+      "description": "通过反向面试验证客户访问、研究空间、决策权和真实职责，降低岗位名称与实际工作不一致的风险。",
+      "goal": "让 Agent 根据用户偏好生成少量高价值反问，并把招聘方陈述与已验证事实分开保存。",
+      "scope": "当前仅有个人经历支持，只能用于风险提醒和提问，不能用于判断任何具体公司。",
+      "roles": [
+        "产品经理",
+        "平台产品经理",
+        "AI产品经理"
+      ],
+      "companies": [],
+      "stages": [
+        "岗位判断",
+        "反向面试",
+        "终面"
+      ],
+      "tasks": [
+        "job_analysis",
+        "mock_interview",
+        "interview_review"
+      ],
+      "use_when": [
+        "用户在意工作内容和产品权力",
+        "岗位描述模糊",
+        "进入终面需要准备反问"
+      ],
+      "do_not_use_when": [
+        "据此断言公司欺骗候选人",
+        "把招聘方口头回答写成已验证事实"
+      ],
+      "confidence": "low",
+      "status": "active",
+      "reviewed_at": "2026-08-17",
+      "evidence_urls": [
+        "https://www.reddit.com/r/ProductManagement/comments/1nry9uk/dealing_with_the_pm_hiring_bait_switch/"
+      ],
+      "content": "# 产品岗位的反向验证\n\n## 核心知识\n\n岗位名称和招聘描述不足以证明真实工作内容。公开个案显示，客户访问、研究空间、决策方式和实际职责可能在入职后与面试承诺不同。当前证据较少，因此本知识只用于生成反向面试问题，不用于判断具体公司诚信。\n\n## 需要验证的事实\n\n- 产品经理多久直接接触一次用户或客户？\n- 需求来源、优先级和路线图最终由谁决定？\n- 岗位前三个月预期交付什么，候选人拥有哪些决策权？\n- 是否能访问用户反馈、数据、研究和关键业务方？\n- 当前团队为什么招聘，前任或相邻岗位遇到了什么困难？\n\n## Agent 使用方式\n\n根据用户最在意的工作方式，选择三到五个问题。把回答记录为“招聘方陈述”，不要写成已验证事实；出现模糊回答时建议继续向未来同事、直属上级或跨团队伙伴交叉确认。",
+      "evidence": [
+        {
+          "platform": "reddit",
+          "source_kind": "job_search_story",
+          "url": "https://www.reddit.com/r/ProductManagement/comments/1nry9uk/dealing_with_the_pm_hiring_bait_switch/",
+          "title": "Dealing with the PM hiring bait and switch",
+          "company": null,
+          "published_at": "2025-09-27",
+          "summary": "资深产品经理分享招聘承诺与入职实际工作不符的经历，提示候选人需要验证客户接触、研究空间、决策方式和实际职责。仍属于个人案例。"
+        }
+      ]
+    },
+    {
+      "id": "pm.ai-evaluation-and-operations.v1",
+      "title": "AI 产品的评测、监控与失败恢复",
+      "path": "domains/product-management/ai-evaluation-and-operations.md",
+      "description": "用于检查 AI 产品回答是否覆盖评测集、在线指标、风险监控、人工接管与回滚，而不只报告准确率或活跃度。",
+      "goal": "让 Agent 从用户真实项目生成可验证的 AI 质量证据，并主动追问失败恢复机制。",
+      "scope": "适用于 AI 产品经理岗位判断、项目深挖和模拟面试；不提供通用阈值或公司固定评测标准。",
+      "roles": [
+        "AI产品经理",
+        "大模型产品经理",
+        "技术产品经理",
+        "产品经理"
+      ],
+      "companies": [
+        "Eltropy"
+      ],
+      "stages": [
+        "岗位判断",
+        "业务面",
+        "技术面",
+        "面试准备",
+        "模拟面试"
+      ],
+      "tasks": [
+        "job_analysis",
+        "resume_tailoring",
+        "mock_interview",
+        "answer_assessment",
+        "interview_review"
+      ],
+      "use_when": [
+        "项目只说准确率或用户反馈",
+        "需要解释评测集和 bad case",
+        "面试追问上线后质量下降",
+        "需要说明回滚和人工接管"
+      ],
+      "do_not_use_when": [
+        "编造项目评测数据",
+        "把个人面经当成公司固定评分表"
+      ],
+      "confidence": "medium",
+      "status": "active",
+      "reviewed_at": "2026-08-17",
+      "evidence_urls": [
+        "https://www.linkedin.com/posts/sakshiimehrotra10_aiproductmanager-productmanagement-interviewexperience-activity-7457831660370165760-t0VA",
+        "https://www.linkedin.com/posts/kanchan-kumari-971b932a_productmanagement-aiproductmanagement-activity-7460063759667974144-YWVX",
+        "https://www.reddit.com/r/ProductManagement/comments/1vk2vjv/pms_who_are_good_at_ai_how_did_you_learn_it/"
+      ],
+      "content": "# AI 产品的评测、监控与失败恢复\n\n## 核心知识\n\nAI 产品面试不应只停留在“准确率提升”或通用活跃指标。可靠回答需要把离线评测、在线产品行为、业务结果和风险控制连成一条证据链，并说明模型升级或数据变化后如何持续监控。\n\n## 回答结构\n\n1. **目标任务**：先定义用户试图完成什么，以及失败的代价。\n2. **离线评测**：建立黄金样本、常规样本、边界样本和高风险样本；评分标准要可重复。\n3. **在线指标**：观察任务完成、接受/修改/放弃、人工接管、延迟和单位任务成本。\n4. **风险指标**：单独记录事实错误、不合规、有害输出、越权动作和不可恢复失败。\n5. **上线策略**：灰度、监控阈值、人工审核、降级方案和回滚条件必须在发布前明确。\n6. **反馈闭环**：真实 bad case 进入标注、错误分类和回归评测，不能只依赖用户主观反馈。\n\n## Agent 应主动追问\n\n- 你的评测样本从哪里来，覆盖了哪些失败模式？\n- 模型质量下降时，系统如何发现，谁能暂停或回滚？\n- 准确率、任务完成率、业务结果和成本之间如何取舍？\n- 有哪些错误必须人工确认，不能自动执行？\n\n## 边界\n\n公开来源为个人面试复盘和社区经验。Agent 可用它们组织评测回答，但不能声称任何公司固定使用同一套指标或阈值。",
+      "evidence": [
+        {
+          "platform": "linkedin",
+          "source_kind": "interview_experience",
+          "url": "https://www.linkedin.com/posts/sakshiimehrotra10_aiproductmanager-productmanagement-interviewexperience-activity-7457831660370165760-t0VA",
+          "title": "AI Product Manager Interview Experience at Eltropy",
+          "company": "Eltropy",
+          "published_at": null,
+          "summary": "AI 产品经理一面个人复盘，问题覆盖错误与不合规响应、上线后性能下降、少标注数据、发布节奏以及成功指标。属于单个公司和候选人的公开样本。"
+        },
+        {
+          "platform": "linkedin",
+          "source_kind": "interview_experience",
+          "url": "https://www.linkedin.com/posts/kanchan-kumari-971b932a_productmanagement-aiproductmanagement-activity-7460063759667974144-YWVX",
+          "title": "Evaluating an AI feature in an interview",
+          "company": null,
+          "published_at": null,
+          "summary": "一则招聘面试轶事把通用产品指标与 AI 评测设计进行对比，强调 golden examples、边界样本、失败模式和评分标准。帖子中的薪资和市场数字不作为知识使用。"
+        },
+        {
+          "platform": "reddit",
+          "source_kind": "discussion",
+          "url": "https://www.reddit.com/r/ProductManagement/comments/1vk2vjv/pms_who_are_good_at_ai_how_did_you_learn_it/",
+          "title": "PMs who are good at AI: how did you learn it?",
+          "company": null,
+          "published_at": "2026-08-10",
+          "summary": "产品经理社区讨论 AI 能力学习路径，其中包含面试时被要求用技术语言解释已上线产品的经历；讨论同时提醒要区分简单 LLM 调用和带计划、执行、反思的 Agent 系统。"
+        }
+      ]
+    },
+    {
+      "id": "pm.ai-commercial-judgment.v1",
+      "title": "AI 产品的商业判断与岗位辨别",
+      "path": "domains/product-management/ai-commercial-judgment.md",
+      "description": "帮助候选人先回答真实用户和商业问题，再判断 AI 是否优于规则、人工或普通软件，并验证岗位是否具有真实产品责任。",
+      "goal": "让 Agent 发现技术表述背后的价值假设缺口，并生成少量高价值岗位反问。",
+      "scope": "适用于 AI 产品岗位判断、项目深挖和业务面；不据此给具体公司贴标签。",
+      "roles": [
+        "AI产品经理",
+        "大模型产品经理",
+        "技术产品经理",
+        "产品经理"
+      ],
+      "companies": [],
+      "stages": [
+        "岗位判断",
+        "转岗",
+        "业务面",
+        "反向面试",
+        "面试准备"
+      ],
+      "tasks": [
+        "career_coaching",
+        "job_analysis",
+        "resume_tailoring",
+        "mock_interview",
+        "answer_assessment",
+        "interview_review"
+      ],
+      "use_when": [
+        "回答从模型架构开始而没有用户问题",
+        "需要解释为什么必须用 AI",
+        "AI 岗位职责和决策权模糊",
+        "需要连接模型指标与商业结果"
+      ],
+      "do_not_use_when": [
+        "断言某岗位是伪 AI",
+        "虚构成本收益或业务结果"
+      ],
+      "confidence": "medium",
+      "status": "active",
+      "reviewed_at": "2026-08-17",
+      "evidence_urls": [
+        "https://www.linkedin.com/posts/neelanja-makhija-56a94a64_aiproductmanagement-productmanagement-activity-7473210980169064448-l1nB",
+        "https://www.reddit.com/r/ProductManagement/comments/1ix613h/what_does_ai_product_managermean/",
+        "https://www.linkedin.com/posts/sakshiimehrotra10_aiproductmanager-productmanagement-interviewexperience-activity-7457831660370165760-t0VA"
+      ],
+      "content": "# AI 产品的商业判断与岗位辨别\n\n## 核心知识\n\n“懂 AI”不能替代产品判断。候选人需要先解释真实用户问题、现有替代方案和商业约束，再说明 AI 为什么比规则、搜索、人工流程或普通软件更合适。岗位判断也要确认所谓 AI 产品经理是否真正拥有产品责任。\n\n## 判断顺序\n\n1. **问题**：谁在什么场景中遇到什么高频或高成本问题？\n2. **基线**：当前由人工、规则或传统软件如何完成，瓶颈在哪里？\n3. **AI 优势**：AI 带来的不是“更智能”，而是覆盖、速度、个性化或边际成本的可验证变化。\n4. **AI 代价**：数据、延迟、推理成本、错误率、合规和人工兜底会不会抵消收益？\n5. **商业结果**：把任务质量连接到收入、成本、留存、风险或服务能力，但不虚构项目数字。\n6. **岗位真实性**：反问该岗位是否能定义用户问题、评测标准、发布门槛和迭代优先级。\n\n## Agent 应主动追问\n\n- 如果不用 AI，最好的替代方案是什么？\n- AI 的错误成本由谁承担，什么情况必须人工接管？\n- 该岗位能决定评测和发布门槛，还是只负责包装和对接？\n- 业务结果与模型指标之间的因果假设是什么？\n\n## 边界\n\n岗位形态差异很大。Agent 只能用这些问题帮助用户辨别岗位和准备回答，不能据此断言某家公司或岗位是“伪 AI”。",
+      "evidence": [
+        {
+          "platform": "linkedin",
+          "source_kind": "interview_experience",
+          "url": "https://www.linkedin.com/posts/neelanja-makhija-56a94a64_aiproductmanagement-productmanagement-activity-7473210980169064448-l1nB",
+          "title": "Why does this product need AI?",
+          "company": null,
+          "published_at": null,
+          "summary": "一则 AI 产品面试轶事强调，候选人能解释 LLM、RAG、Agent 或评测并不等于能回答商业问题；需要先说明为什么业务和用户需要 AI。"
+        },
+        {
+          "platform": "reddit",
+          "source_kind": "discussion",
+          "url": "https://www.reddit.com/r/ProductManagement/comments/1ix613h/what_does_ai_product_managermean/",
+          "title": "What does AI product manager mean?",
+          "company": null,
+          "published_at": null,
+          "summary": "社区讨论区分 AI PM 的多种实际形态：有的岗位偏概念包装，有的要求理解 RAG 等能力并把模型集成进复杂产品。适合用来追问岗位实际职责，不能作为统一岗位定义。"
+        },
+        {
+          "platform": "linkedin",
+          "source_kind": "interview_experience",
+          "url": "https://www.linkedin.com/posts/sakshiimehrotra10_aiproductmanager-productmanagement-interviewexperience-activity-7457831660370165760-t0VA",
+          "title": "AI Product Manager Interview Experience at Eltropy",
+          "company": "Eltropy",
+          "published_at": null,
+          "summary": "AI 产品经理一面个人复盘，问题覆盖错误与不合规响应、上线后性能下降、少标注数据、发布节奏以及成功指标。属于单个公司和候选人的公开样本。"
+        }
+      ]
+    },
+    {
+      "id": "pm.product-design-interview-reasoning.v1",
+      "title": "产品设计案例面的现场判断",
+      "path": "domains/product-management/product-design-interview-reasoning.md",
+      "description": "训练产品设计案例中的用户选择、痛点定位、优先级、方案、指标和护栏，而不是背固定框架。",
+      "goal": "让 Agent 运行可追问的产品设计案例，并定位候选人在现场判断中的跳步和假设。",
+      "scope": "适用于产品设计、产品改进和 AI-first 产品案例；不预测具体公司的必考题。",
+      "roles": [
+        "产品经理",
+        "AI产品经理",
+        "APM",
+        "高级产品经理"
+      ],
+      "companies": [
+        "Google"
+      ],
+      "stages": [
+        "一面",
+        "二面",
+        "案例面试",
+        "模拟面试",
+        "复盘"
+      ],
+      "tasks": [
+        "mock_interview",
+        "answer_assessment",
+        "interview_review"
+      ],
+      "use_when": [
+        "案例题一上来就堆功能",
+        "用户细分没有选择依据",
+        "指标没有护栏",
+        "需要训练时间压力下的结构化表达"
+      ],
+      "do_not_use_when": [
+        "把流程背成逐字答案",
+        "声称 Google 固定使用相同题目"
+      ],
+      "confidence": "medium",
+      "status": "active",
+      "reviewed_at": "2026-08-17",
+      "evidence_urls": [
+        "https://www.linkedin.com/posts/lawrencehua_productmanagement-aiproductmanagement-activity-7425199511582535680-jrcI",
+        "https://www.linkedin.com/posts/prince-bhatt_productmanagement-apm-google-activity-7432063476732420097-Mcbt",
+        "https://www.reddit.com/r/ProductManagement/comments/1jh1yq3/is_pm_interviewing_going_the_leetcode_way/",
+        "https://www.reddit.com/r/ProductManagement/comments/1itdxmq/fyi_preparing_for_a_pm_interview/"
+      ],
+      "content": "# 产品设计案例面的现场判断\n\n## 核心知识\n\n产品设计案例面首先验证“怎样选择问题”，其次才是“能想到什么功能”。可靠回答应在有限时间里收敛用户、目标和约束，再让优先级、方案、指标和风险互相对应。\n\n## 回答结构\n\n1. **澄清目标**：确认业务范围、主要用户、使用情境与不可违反的约束。\n2. **选择用户**：明确首要用户群和选择理由，不罗列所有可能人群。\n3. **定位痛点**：从完整任务路径中找阻断目标的关键问题，并区分证据与假设。\n4. **排列优先级**：说明影响、覆盖、信心和成本之间的取舍。\n5. **提出方案**：每个功能必须对应一个已选择的问题；先给最小闭环。\n6. **验证结果**：定义北极星指标、护栏指标、失败信号和下一轮实验。\n\n## Agent 应主动追问\n\n- 你为什么先服务这类用户，而不是其他用户？\n- 这个痛点来自观察、数据还是假设？\n- 如果只能做一项，为什么它最可能改变目标？\n- 哪个护栏指标能防止方案伤害体验或商业结果？\n\n## 边界\n\n公司流程和面试题会随团队、层级与时间变化。知识用于训练推理步骤，不用于背诵固定框架或预测 Google 等公司的必考题。",
+      "evidence": [
+        {
+          "platform": "linkedin",
+          "source_kind": "interview_experience",
+          "url": "https://www.linkedin.com/posts/lawrencehua_productmanagement-aiproductmanagement-activity-7425199511582535680-jrcI",
+          "title": "Google APM interview lessons",
+          "company": "Google",
+          "published_at": null,
+          "summary": "Google APM 候选人的多轮面试复盘，强调先选择一个清晰用户和真实痛点，再定义目标、北极星指标和护栏指标。属于单一候选人和流程样本。"
+        },
+        {
+          "platform": "linkedin",
+          "source_kind": "interview_experience",
+          "url": "https://www.linkedin.com/posts/prince-bhatt_productmanagement-apm-google-activity-7432063476732420097-Mcbt",
+          "title": "Google APM 2026 interview process",
+          "company": "Google",
+          "published_at": null,
+          "summary": "Google APM 2026 候选人的五轮流程复盘，一面直接进入产品设计问题，后续提高用户细分、优先级和取舍要求，并关注 AI-first 产品思考。"
+        },
+        {
+          "platform": "reddit",
+          "source_kind": "discussion",
+          "url": "https://www.reddit.com/r/ProductManagement/comments/1jh1yq3/is_pm_interviewing_going_the_leetcode_way/",
+          "title": "Is PM interviewing going the LeetCode way?",
+          "company": null,
+          "published_at": "2025-03-22",
+          "summary": "产品经理社区讨论不同公司案例面、跨职能 panel 和负责人面差异，提醒不要把单一框架或题库当成统一流程。"
+        },
+        {
+          "platform": "reddit",
+          "source_kind": "discussion",
+          "url": "https://www.reddit.com/r/ProductManagement/comments/1itdxmq/fyi_preparing_for_a_pm_interview/",
+          "title": "Preparing for a product manager interview",
+          "company": null,
+          "published_at": null,
+          "summary": "产品经理社区围绕案例题、行为题和职业叙事的准备讨论。较稳定的做法是维护按能力分类的故事库，把框架作为思路导航而不是背诵脚本。"
+        }
+      ]
+    },
+    {
+      "id": "pm.ai-pm-technical-business-loop.v1",
+      "title": "AI 产品岗位的技术与商业闭环",
+      "path": "domains/product-management/ai-pm-technical-business-loop.md",
+      "description": "把 AI 产品岗位需要的场景选择、技术链路、产品规格、评测发布、商业结果和跨团队推进连成闭环。",
+      "goal": "让 Agent 判断候选人的 AI 项目是否形成从问题到上线结果的完整产品证据。",
+      "scope": "适用于 AI 产品、AIGC 产品、大模型应用和开发者工具岗位；面经与官方岗位要求必须区分。",
+      "roles": [
+        "AI产品经理",
+        "大模型产品经理",
+        "AIGC产品经理",
+        "开发者工具产品经理"
+      ],
+      "companies": [
+        "字节跳动",
+        "小红书",
+        "理想汽车",
+        "Interview Kickstart"
+      ],
+      "stages": [
+        "岗位判断",
+        "简历",
+        "业务面",
+        "技术面",
+        "终面",
+        "模拟面试"
+      ],
+      "tasks": [
+        "career_coaching",
+        "job_analysis",
+        "resume_tailoring",
+        "mock_interview",
+        "answer_assessment",
+        "interview_review"
+      ],
+      "use_when": [
+        "项目只有模型名词没有产品闭环",
+        "岗位同时要求技术与商业判断",
+        "需要解释 RAG 或 Agent 的产品责任",
+        "准备 AI 产品多轮面试"
+      ],
+      "do_not_use_when": [
+        "编造项目技术深度",
+        "把岗位描述当成面经",
+        "把旧面经描述成近期固定流程"
+      ],
+      "confidence": "medium",
+      "status": "active",
+      "reviewed_at": "2026-08-17",
+      "evidence_urls": [
+        "https://www.linkedin.com/posts/raj-aryan-62172a260_productmanager-interview-productmanager-activity-7431702987846295553-T0qH",
+        "https://www.reddit.com/r/ProductManagement/comments/1lp9tch/sr_product_manager_aialm/",
+        "https://www.nowcoder.com/discuss/891328632507932672?sourceSSR=enterprise",
+        "https://www.nowcoder.com/feed/main/detail/4884f587d071409696d32698fd8cb8a8?sourceSSR=dynamic",
+        "https://www.nowcoder.com/discuss/544891293344763904",
+        "https://job.xiaohongshu.com/campus/position/17465?referer_code=EJOZXFQLXGQA",
+        "https://job.xiaohongshu.com/social/position/17108"
+      ],
+      "content": "# AI 产品岗位的技术与商业闭环\n\n## 核心知识\n\nAI 产品岗位不是把传统 PM 题目加上模型名词。公开岗位与面试样本共同指向一条闭环：选择真实场景，理解数据和模型边界，把需求转成可实现规格，设计评测与发布机制，再用用户结果、业务结果、风险和成本决定是否继续。\n\n## 证据维度\n\n1. **场景选择**：说明任务为什么需要生成、理解或自主执行能力，并比较规则、人工和普通软件。\n2. **技术链路**：能解释数据、检索、上下文、模型、工具、Agent 循环与反馈分别解决什么问题。\n3. **产品规格**：把模糊需求转成输入、输出、权限、失败路径、人工接管和验收标准。\n4. **评测发布**：同时覆盖离线评测、在线任务完成、风险、延迟和单位任务成本。\n5. **商业结果**：说明 PMF、留存、付费、效率、成本或新增收入如何验证价值。\n6. **跨职能推进**：与算法、工程、设计、运营和合规共同处理可行性与上线取舍。\n\n## Agent 应主动追问\n\n- 项目里哪个判断确实由你负责，哪个由算法或工程负责？\n- 如果不用 AI，当前基线是什么，为什么仍值得做？\n- 模型升级后如何判断可以发布，失败时如何回滚？\n- 技术指标如何传导到用户任务和商业结果？\n\n## 边界\n\n面经属于个人经历，官方招聘页只说明岗位要求。两类证据可以交叉确认能力域，但不能据此声称某家公司所有团队使用相同流程、题目或评分标准。",
+      "evidence": [
+        {
+          "platform": "linkedin",
+          "source_kind": "interview_experience",
+          "url": "https://www.linkedin.com/posts/raj-aryan-62172a260_productmanager-interview-productmanager-activity-7431702987846295553-T0qH",
+          "title": "AI and ML product manager interview journey",
+          "company": "Interview Kickstart",
+          "published_at": null,
+          "summary": "AI/ML 产品岗位多轮面试复盘，覆盖项目与研究经历、指标和 prompt、机器学习基础、RAG、系统设计以及 LLM 现场原型。属于单个岗位样本。"
+        },
+        {
+          "platform": "reddit",
+          "source_kind": "discussion",
+          "url": "https://www.reddit.com/r/ProductManagement/comments/1lp9tch/sr_product_manager_aialm/",
+          "title": "Senior product manager AI and ML interview preparation",
+          "company": null,
+          "published_at": "2025-07-01",
+          "summary": "资深产品经理社区讨论 AI 岗位技术深度，包含模型定价、RAG、MCP、Agent 路由等准备焦虑；高赞回复提醒先判断问题是否真的需要 AI。"
+        },
+        {
+          "platform": "nowcoder",
+          "source_kind": "guide",
+          "url": "https://www.nowcoder.com/discuss/891328632507932672?sourceSSR=enterprise",
+          "title": "AI 产品经理面经汇总与回答思路",
+          "company": null,
+          "published_at": "2026-06-03",
+          "summary": "牛客整理的 AI 产品岗位知识域，覆盖 PMF、AI 产品分层、A/B 测试、护城河和 ROI。属于平台汇总，不作为任何公司的固定题库。"
+        },
+        {
+          "platform": "nowcoder",
+          "source_kind": "interview_experience",
+          "url": "https://www.nowcoder.com/feed/main/detail/4884f587d071409696d32698fd8cb8a8?sourceSSR=dynamic",
+          "title": "理想 AI 产品经理面经",
+          "company": "理想汽车",
+          "published_at": null,
+          "summary": "理想汽车 AI 产品岗位公开面经拆解，包含岗位理解和职责等追问。只作为单一候选人样本，具体团队和时间需再次核验。"
+        },
+        {
+          "platform": "nowcoder",
+          "source_kind": "interview_experience",
+          "url": "https://www.nowcoder.com/discuss/544891293344763904",
+          "title": "字节 AIGC 产品经理四轮面试",
+          "company": "字节跳动",
+          "published_at": null,
+          "summary": "字节 AIGC 产品岗位 offer 候选人的四轮面试复盘，问题深度和侧重点随轮次变化，并追问真实 AIGC 项目和行业方向。发布时间较早，需与近期材料交叉使用。"
+        },
+        {
+          "platform": "xiaohongshu",
+          "source_kind": "official_job_posting",
+          "url": "https://job.xiaohongshu.com/campus/position/17465?referer_code=EJOZXFQLXGQA",
+          "title": "小红书 AI 产品经理实习生（大模型应用方向）",
+          "company": "小红书",
+          "published_at": null,
+          "summary": "小红书官方岗位描述，职责覆盖大模型、Agent、RAG、内容生成、推荐与社交场景，强调需求洞察、竞品与用户研究、PRD 和跨算法工程协作。它是岗位要求，不是面经。"
+        },
+        {
+          "platform": "xiaohongshu",
+          "source_kind": "official_job_posting",
+          "url": "https://job.xiaohongshu.com/social/position/17108",
+          "title": "小红书研效大模型产品经理",
+          "company": "小红书",
+          "published_at": null,
+          "summary": "小红书官方研效大模型产品岗位，负责 IDE 插件、代码生成、测试 Agent 与研发流程提效，要求技术产品理解、数据分析和真实业务落地。它是岗位要求，不是面经。"
+        }
+      ]
+    },
+    {
+      "id": "pm.ai-assisted-job-search-system.v1",
+      "title": "AI 辅助的岗位化求职系统",
+      "path": "domains/product-management/ai-assisted-job-search-system.md",
+      "description": "用统一事实底稿连接岗位、故事库、简历、模拟面试、真实反馈和主动下一步。",
+      "goal": "让 Agent 把每次求职动作沉淀为可复用状态，避免一次性对话和前后说法冲突。",
+      "scope": "适用于产品经理和 AI 产品经理的准备、投递、面试与复盘；不自动代替用户求职或保证结果。",
+      "roles": [
+        "AI产品经理",
+        "技术产品经理",
+        "产品经理"
+      ],
+      "companies": [
+        "Waymo"
+      ],
+      "stages": [
+        "准备",
+        "投递",
+        "简历",
+        "模拟面试",
+        "复盘"
+      ],
+      "tasks": [
+        "career_coaching",
+        "job_analysis",
+        "resume_tailoring",
+        "mock_interview",
+        "answer_assessment",
+        "interview_review"
+      ],
+      "use_when": [
+        "材料分散在多个对话",
+        "模拟面试没有回到真实岗位",
+        "简历和面试说法冲突",
+        "需要主动安排今日动作"
+      ],
+      "do_not_use_when": [
+        "用 AI 批量生成虚构答案",
+        "把个人 offer 数字当成普遍效果"
+      ],
+      "confidence": "medium",
+      "status": "active",
+      "reviewed_at": "2026-08-17",
+      "evidence_urls": [
+        "https://www.linkedin.com/posts/alexhadik_lessons-from-an-11-month-job-search-how-activity-7439788006519222272-GrLB",
+        "https://www.linkedin.com/posts/ericcheng26_aipm-productmanagement-aijobs-activity-7442608766174453760-Uwlz",
+        "https://www.reddit.com/r/ProductManagement/comments/1itdxmq/fyi_preparing_for_a_pm_interview/",
+        "https://www.linkedin.com/posts/matthewpenti_jobsearch-hiring-recruiting-activity-7369053365072236547-JDze"
+      ],
+      "content": "# AI 辅助的岗位化求职系统\n\n## 核心知识\n\nAI 对求职最有价值的用法不是批量生成泛化答案，而是维持同一组真实事实，把岗位要求、故事库、模拟问题、真实面试反馈和下一步训练连接起来。每次使用都应留下可复用产物，而不是只完成一次对话。\n\n## 工作方式\n\n1. **事实底稿**：先保存职责、动作、结果、时间范围与证据状态；不确定内容不得自动补齐。\n2. **岗位工作区**：每个岗位保存 JD、证据匹配、版本化简历、面试重点和阶段。\n3. **定向训练**：模拟问题来自岗位要求与薄弱证据，并根据回答继续追问。\n4. **真实反馈回流**：把真实面试问题、回答、结果和招聘方反馈放回同一岗位。\n5. **主动下一步**：根据截止时间、证据缺口和阶段损耗只推荐一个最高价值动作。\n6. **成本边界**：跟踪和一致性检查可低成本运行；生成与模拟面试在执行前显示额度。\n\n## Agent 应主动追问\n\n- 这次输出应该保存到哪个岗位或长期事实底稿？\n- 新材料是否与已有简历或面试说法冲突？\n- 真实面试暴露了哪个重复失败模式？\n- 今天哪一个动作最可能改变投递或面试结果？\n\n## 边界\n\nAI 可以帮助整理、追问和复盘，但不能代替候选人参加面试、伪造经历或保证 offer。个人公开求职数字只用于启发过程设计，不作为行业成功率。",
+      "evidence": [
+        {
+          "platform": "linkedin",
+          "source_kind": "job_search_story",
+          "url": "https://www.linkedin.com/posts/alexhadik_lessons-from-an-11-month-job-search-how-activity-7439788006519222272-GrLB",
+          "title": "Lessons from an 11-month PM job search",
+          "company": "Waymo",
+          "published_at": null,
+          "summary": "从 Amazon 转到 Waymo 的技术产品经理分享长期求职复盘，强调把 AI 工具用于准备效率和问题思考，而不是替代候选人的判断。具体经验属于个人样本。"
+        },
+        {
+          "platform": "linkedin",
+          "source_kind": "job_search_story",
+          "url": "https://www.linkedin.com/posts/ericcheng26_aipm-productmanagement-aijobs-activity-7442608766174453760-Uwlz",
+          "title": "AI PM job-search playbook",
+          "company": null,
+          "published_at": null,
+          "summary": "转述一名 AI 产品经理候选人的求职系统：把分散经历整理成故事、按岗位生成模拟问题、将真实面试反馈回系统继续训练。投递与 offer 数字仅视为个人样本。"
+        },
+        {
+          "platform": "reddit",
+          "source_kind": "discussion",
+          "url": "https://www.reddit.com/r/ProductManagement/comments/1itdxmq/fyi_preparing_for_a_pm_interview/",
+          "title": "Preparing for a product manager interview",
+          "company": null,
+          "published_at": null,
+          "summary": "产品经理社区围绕案例题、行为题和职业叙事的准备讨论。较稳定的做法是维护按能力分类的故事库，把框架作为思路导航而不是背诵脚本。"
+        },
+        {
+          "platform": "linkedin",
+          "source_kind": "job_search_story",
+          "url": "https://www.linkedin.com/posts/matthewpenti_jobsearch-hiring-recruiting-activity-7369053365072236547-JDze",
+          "title": "Five-month product manager job-search funnel",
+          "company": null,
+          "published_at": null,
+          "summary": "公开的五个月产品岗位求职漏斗：51 次选择性投递中，内推和岗位新鲜度是重要变量，只有一份冷投带来面试。数据是个人样本，适合用于提出假设而非普遍结论。"
+        }
+      ]
+    },
+    {
+      "id": "pm.china-ai-pm-company-signals.v1",
+      "title": "国内 AI 产品岗位的公司信号与准备重点",
+      "path": "domains/product-management/china-ai-pm-company-signals.md",
+      "description": "汇总美团、腾讯、阿里巴巴、阿里云和百度公开面试样本中反复出现的 AI 产品证据要求，并保留时效边界。",
+      "goal": "让 Agent 用公司信号生成更贴近目标岗位的追问，同时坚持以当前 JD 和用户真实事实为准。",
+      "scope": "适用于国内 AI 产品、云产品和技术产品岗位的岗位判断与面试准备；不是公司题库或招聘流程说明。",
+      "roles": [
+        "AI产品经理",
+        "云产品经理",
+        "技术产品经理",
+        "产品经理",
+        "产品策划"
+      ],
+      "companies": [
+        "美团",
+        "腾讯",
+        "阿里巴巴",
+        "阿里云",
+        "百度"
+      ],
+      "stages": [
+        "筛选",
+        "一面",
+        "二面",
+        "业务面",
+        "技术面",
+        "面试准备"
+      ],
+      "tasks": [
+        "job_analysis",
+        "resume_tailoring",
+        "mock_interview",
+        "answer_assessment",
+        "interview_review"
+      ],
+      "use_when": [
+        "准备美团腾讯阿里或百度 AI 产品岗位",
+        "需要从公司样本生成追问",
+        "项目缺少技术替代方案或商业结果",
+        "需要检查可验证作品"
+      ],
+      "do_not_use_when": [
+        "预测公司必问题目",
+        "把旧面经当作当前流程",
+        "补写用户没有的指标或作品"
+      ],
+      "confidence": "medium",
+      "status": "active",
+      "reviewed_at": "2026-08-17",
+      "evidence_urls": [
+        "https://www.nowcoder.com/discuss/799699818510647296?sourceSSR=post",
+        "https://www.nowcoder.com/discuss/544892074110324736?sourceSSR=dynamic",
+        "https://www.nowcoder.com/discuss/353159644359106560?sourceSSR=dynamic",
+        "https://www.nowcoder.com/discuss/630771565646319616",
+        "https://www.nowcoder.com/discuss/628557901778444288",
+        "https://www.nowcoder.com/discuss/353157160542609408"
+      ],
+      "content": "# 国内 AI 产品岗位的公司信号与准备重点\n\n## 核心知识\n\n国内 AI 产品岗位的公开面试样本虽然题目不同，但会反复验证五类证据：真实使用 AI 工具和模型、独立完成可展示产品、解释技术选择与替代方案、把项目连接到客户或商业结果、讲清从设计到上线复盘的完整责任。准备时应先用当前 JD 校准，再从个人事实库选择证据，不能背公司题库。\n\n## 公司信号\n\n### 美团\n\n- 近期单一岗位样本把模型、AI 编程工具、API 和技术报告的真实使用放在筛选阶段。\n- 独立 AI 产品、可访问链接或原型，是比“熟悉大模型”更强的证据。\n- Agent 应追问：用户是谁、真实任务是什么、为什么选这个模型或工具、作品能否验证。\n\n### 腾讯\n\n- 公开样本同时出现算法替代方案、上线量化结果、客户价值、云产品竞品和 B/C 端差异。\n- Agent 应让候选人把技术判断与商业判断放在同一项目里，并明确估算假设。\n- 部分样本较早，只能用于能力域，不能推断当前流程或必问题目。\n\n### 阿里巴巴与阿里云\n\n- AI 产品样本强调完整项目生命周期：玩法、实现、项目推进、推广、迭代和复盘。\n- 云产品样本强调 ToB 多角色、交付约束、转岗动机与项目深挖。\n- Agent 应检查候选人是否能区分产品责任、技术协作和交付责任。\n\n### 百度\n\n- 较早样本关注 AI 产品理解、技术替代方案、实习中的真实 AI 应用、业务理解和职业动机。\n- 只能用于生成追问；必须用当前 JD 或近期官方信息校准。\n\n## Agent 使用顺序\n\n1. 先读取当前 JD，提取场景、用户、技术链路、业务结果和协作要求。\n2. 再检索公司信号，只把它作为追问方向和证据检查清单。\n3. 从用户事实库选择一到两个真实项目，形成“判断—动作—验证—结果—复盘”的证据链。\n4. 缺少事实时明确标为待补证据，不补写指标、职责或技术深度。\n\n## 主动追问\n\n- 你最近一次为真实任务选择模型或工具时，比较过哪些替代方案？\n- 哪个作品、原型、文档或数据可以让面试官验证你的个人贡献？\n- 项目上线后的客户价值、效率、收入、成本或风险，哪一项有真实证据？\n- 你负责的边界是什么，算法、工程、运营和销售分别负责什么？\n\n## 边界\n\n这些内容来自公开个人面经和汇总，存在团队差异、幸存者偏差与时效性。美团样本相对较新；腾讯、百度部分样本较早。不得据此声称公司固定出题、固定流程或统一评分标准。",
+      "evidence": [
+        {
+          "platform": "nowcoder",
+          "source_kind": "interview_experience",
+          "url": "https://www.nowcoder.com/discuss/799699818510647296?sourceSSR=post",
+          "title": "美团 AI 产品经理面经",
+          "company": "美团",
+          "published_at": "2025-09-22",
+          "summary": "美团 AI 产品岗位的公开筛选问题，关注候选人对基础模型、AI 编程工具、API、技术报告和独立 AI 产品的真实使用与付费经历，并要求提供可验证作品。属于单一岗位样本。"
+        },
+        {
+          "platform": "nowcoder",
+          "source_kind": "guide",
+          "url": "https://www.nowcoder.com/discuss/544892074110324736?sourceSSR=dynamic",
+          "title": "百度、腾讯、科大、商汤、蚂蚁 AI 产品面经汇总",
+          "company": null,
+          "published_at": null,
+          "summary": "多家公司 AI 产品面经汇总，腾讯样本追问项目算法备选、上线量化结果、云产品竞品与业务社区方案。汇总发布时间较早，只用于识别能力域。"
+        },
+        {
+          "platform": "nowcoder",
+          "source_kind": "interview_experience",
+          "url": "https://www.nowcoder.com/discuss/353159644359106560?sourceSSR=dynamic",
+          "title": "腾讯 AI 产品策划与运营实习面经",
+          "company": "腾讯",
+          "published_at": "2022-04-30",
+          "summary": "腾讯 AI 行业应用或技术产品实习岗位面经，包含项目收入估算、增量收入、客户价值、使用场景和 B/C 端差异。发布时间较早，需与当前 JD 交叉。"
+        },
+        {
+          "platform": "nowcoder",
+          "source_kind": "interview_experience",
+          "url": "https://www.nowcoder.com/discuss/630771565646319616",
+          "title": "阿里巴巴 AI 产品经理二面",
+          "company": "阿里巴巴",
+          "published_at": "2024-06-13",
+          "summary": "阿里巴巴 AI 产品岗位二面复盘，围绕既有项目的玩法、实现、项目管理、推广、迭代和复盘，并追问技术学习如何支持产品设计。"
+        },
+        {
+          "platform": "nowcoder",
+          "source_kind": "interview_experience",
+          "url": "https://www.nowcoder.com/discuss/628557901778444288",
+          "title": "阿里云产品经理一面",
+          "company": "阿里云",
+          "published_at": "2024-06-07",
+          "summary": "阿里云产品岗位一面样本，关注转岗动机、政府服务平台和电商经历深挖，以及 ToB 与 ToC 产品工作的区别。"
+        },
+        {
+          "platform": "nowcoder",
+          "source_kind": "interview_experience",
+          "url": "https://www.nowcoder.com/discuss/353157160542609408",
+          "title": "百度 AI 产品经理秋招面试复盘",
+          "company": "百度",
+          "published_at": null,
+          "summary": "百度产品岗位多轮面试旧样本，追问 AI 产品理解、技术替代方案、实习中如何应用 AI、目标业务和职业规划。仅用于能力域，不代表当前流程。"
+        }
+      ]
+    },
+    {
+      "id": "pm.ecommerce-product-interview.v1",
+      "title": "电商产品岗位的业务机制与案例准备",
+      "path": "domains/product-management/ecommerce-product-interview.md",
+      "description": "从用户、供给、交易、履约和商业约束准备电商产品案例，并检查指标与生态护栏。",
+      "goal": "让 Agent 把电商岗位追问落到业务机制、个人贡献和可验证结果，而不是产品功能背诵。",
+      "scope": "适用于京东、拼多多等电商产品岗位的岗位判断和业务面；跨团队跨年份样本不构成固定题库。",
+      "roles": [
+        "电商产品经理",
+        "产品经理",
+        "技术产品经理",
+        "产品管培生"
+      ],
+      "companies": [
+        "京东",
+        "拼多多"
+      ],
+      "stages": [
+        "岗位判断",
+        "一面",
+        "二面",
+        "业务面",
+        "案例面试",
+        "面试准备"
+      ],
+      "tasks": [
+        "job_analysis",
+        "resume_tailoring",
+        "mock_interview",
+        "answer_assessment",
+        "interview_review"
+      ],
+      "use_when": [
+        "准备电商产品岗位",
+        "案例只列功能没有交易机制",
+        "需要解释搜索推荐增长或直播电商",
+        "项目指标缺少生态护栏"
+      ],
+      "do_not_use_when": [
+        "预测公司必问题目",
+        "把平台指标当成用户个人经历",
+        "脱离目标团队泛谈电商"
+      ],
+      "confidence": "medium",
+      "status": "active",
+      "reviewed_at": "2026-08-18",
+      "evidence_urls": [
+        "https://www.nowcoder.com/discuss/796058545211904000?sourceSSR=dynamic",
+        "https://www.nowcoder.com/discuss/415893253616087040",
+        "https://www.nowcoder.com/discuss/353156795222925312?toCommentId=6943910",
+        "https://www.nowcoder.com/discuss/353156747856650240",
+        "https://www.nowcoder.com/discuss/798542749975760896"
+      ],
+      "content": "# 电商产品岗位的业务机制与案例准备\n\n## 核心判断\n\n电商产品面试不是让候选人背平台功能，而是检查能否把用户、供给、交易、履约、增长和商业目标连成一条可验证的机制。当前公开样本来自京东与拼多多的不同团队和年份，只能用于准备能力域。\n\n## 证据结构\n\n1. **业务对象**：先明确消费者、商家、内容创作者、运营或内部系统用户，不能把所有人写成一个“用户”。\n2. **核心任务**：说明用户在什么场景完成搜索、决策、交易或履约，以及当前阻断点。\n3. **产品机制**：功能如何改变供需匹配、信息质量、信任或交易成本。\n4. **商业约束**：同时考虑收入、补贴、履约成本、商家健康度和长期留存。\n5. **验证**：核心指标之外至少给出质量或风险护栏，避免单独追求点击与转化。\n\n## Agent 应主动追问\n\n- 这个功能服务交易链路中的哪一段，最大的损耗在哪里？\n- 你的指标变化能否排除活动、渠道和季节因素？\n- 如果提高转化伤害了用户信任或商家生态，如何发现？\n- 你真实负责了需求、方案、协作、上线和复盘中的哪些部分？\n\n## 边界\n\n不得把旧面经当作当前团队题库。公司和团队判断必须以当前 JD、产品现状与用户已有事实为准。",
+      "evidence": [
+        {
+          "platform": "nowcoder",
+          "source_kind": "interview_experience",
+          "url": "https://www.nowcoder.com/discuss/796058545211904000?sourceSSR=dynamic",
+          "title": "京东产品经理面经：完整功能闭环",
+          "company": "京东",
+          "published_at": "2025-09-12",
+          "summary": "京东产品岗位近期个人复盘，用背景、需求来源、价值评估、功能设计、研发协作和上线指标讲一个功能；属于候选人方法总结，不代表官方评分标准。"
+        },
+        {
+          "platform": "nowcoder",
+          "source_kind": "interview_experience",
+          "url": "https://www.nowcoder.com/discuss/415893253616087040",
+          "title": "京东物流技术产品经理多轮面试",
+          "company": "京东",
+          "published_at": "2022-12-19",
+          "summary": "京东物流商家接入域个人面经，围绕 WMS/TMS/OMS 系统理解、跨系统交互、事故责任和多部门协作，并在 HR 面继续核验项目角色与职业选择。"
+        },
+        {
+          "platform": "nowcoder",
+          "source_kind": "interview_experience",
+          "url": "https://www.nowcoder.com/discuss/353156795222925312?toCommentId=6943910",
+          "title": "京东软件产品经理完整面试复盘",
+          "company": "京东",
+          "published_at": "2020-09-18",
+          "summary": "京东软件产品岗位 offer 候选人旧样本，项目深挖包含目标用户、竞品差异、用户路径、漏斗、个人价值和跨产品运营协作；仅用于能力域。"
+        },
+        {
+          "platform": "nowcoder",
+          "source_kind": "interview_experience",
+          "url": "https://www.nowcoder.com/discuss/353156747856650240",
+          "title": "京东校招产品经理面经",
+          "company": "京东",
+          "published_at": "2020-09-16",
+          "summary": "京东校招产品岗位 offer 旧样本，覆盖推荐策略差异、资源冲突、时间压力、转岗动机、短板和行业判断；不能推断当前流程。"
+        },
+        {
+          "platform": "nowcoder",
+          "source_kind": "interview_experience",
+          "url": "https://www.nowcoder.com/discuss/798542749975760896",
+          "title": "拼多多产品管培生电商案例",
+          "company": "拼多多",
+          "published_at": "2025-09-19",
+          "summary": "拼多多产品管培生近期公开题目列表，涉及用户增长、低价高质、下沉市场、搜索指标、直播电商和公私域；来源缺少完整回答，应低置信使用。"
+        }
+      ]
+    },
+    {
+      "id": "pm.platform-and-service-product.v1",
+      "title": "平台与服务产品的多角色设计",
+      "path": "domains/product-management/platform-and-service-product.md",
+      "description": "拆解平台产品的服务对象、公共能力、接入治理、失败路径以及自助与人工协作。",
+      "goal": "让 Agent 检查候选人是否真正理解平台边界、复用价值和服务质量，而不是只会设计后台页面。",
+      "scope": "适用于 AI 平台、内部系统、客服平台与 ToB 技术产品；岗位 ownership 仍需根据当前 JD 核验。",
+      "roles": [
+        "平台产品经理",
+        "AI产品经理",
+        "技术产品经理",
+        "客服产品经理",
+        "ToB产品经理"
+      ],
+      "companies": [
+        "快手",
+        "京东",
+        "小红书",
+        "小米"
+      ],
+      "stages": [
+        "岗位判断",
+        "业务面",
+        "技术面",
+        "案例面试",
+        "面试准备"
+      ],
+      "tasks": [
+        "job_analysis",
+        "resume_tailoring",
+        "mock_interview",
+        "answer_assessment",
+        "interview_review"
+      ],
+      "use_when": [
+        "准备平台或内部系统岗位",
+        "需要说明多角色和公共能力",
+        "客服自助和转人工没有失败路径",
+        "AI 平台只讲模型能力"
+      ],
+      "do_not_use_when": [
+        "根据平台岗位名称推断决策权",
+        "把内部效率等同于外部用户价值",
+        "忽略权限稳定性和治理"
+      ],
+      "confidence": "medium",
+      "status": "active",
+      "reviewed_at": "2026-08-18",
+      "evidence_urls": [
+        "https://www.nowcoder.com/discuss/797102099199717376?sourceSSR=dynamic",
+        "https://www.nowcoder.com/discuss/485698837575757824",
+        "https://www.nowcoder.com/discuss/415893253616087040",
+        "https://www.nowcoder.com/discuss/799670315189030912",
+        "https://job.xiaohongshu.com/social/position/17108"
+      ],
+      "content": "# 平台与服务产品的多角色设计\n\n## 核心判断\n\n平台与服务产品同时面对外部用户、内部业务方、运营与技术团队。面试中的关键不是画更多后台页面，而是说明服务边界、接入规则、失败路径、效率与质量之间的取舍。\n\n## 证据结构\n\n1. **服务对象**：区分最终用户、调用方、运营方和平台维护方，各自成功标准不同。\n2. **能力边界**：哪些能力由平台统一提供，哪些由业务方配置，哪些需要人工处理。\n3. **接入与治理**：包含权限、数据、接口、版本、SLA、审核与异常恢复。\n4. **自助与人工**：自助服务必须识别失败和高风险场景，并提供清晰转人工路径。\n5. **平台价值**：复用率、接入时长、任务成功率、运营成本和用户满意度应共同验证。\n\n## Agent 应主动追问\n\n- 平台服务哪些团队，最小公共能力是什么？\n- 业务方提出特殊需求时，如何判断配置、扩展或拒绝？\n- 用户坚持人工服务时，自助流程的退出条件是什么？\n- 一次平台故障如何发现、隔离、降级和复盘？\n\n## 边界\n\n平台产品职责随组织架构差异很大。Agent 不得根据岗位名称推断用户拥有平台决策权，应在反向面试中核验。",
+      "evidence": [
+        {
+          "platform": "nowcoder",
+          "source_kind": "interview_experience",
+          "url": "https://www.nowcoder.com/discuss/797102099199717376?sourceSSR=dynamic",
+          "title": "快手 AIGC 平台产品面经",
+          "company": "快手",
+          "published_at": "2025-09-15",
+          "summary": "快手平台产品近期个人面经，比较内部 AI 平台与 C 端 AI 功能，讨论 AIGC 对短剧、直播和本地生活的赋能，以及真实感、滥用与平台治理风险。"
+        },
+        {
+          "platform": "nowcoder",
+          "source_kind": "interview_experience",
+          "url": "https://www.nowcoder.com/discuss/485698837575757824",
+          "title": "快手客服平台产品经理三轮面试",
+          "company": "快手",
+          "published_at": "2023-05-10",
+          "summary": "快手客服平台产品岗位个人复盘，多轮现场拆解自助服务、转人工、无预案客询以及个人实际收益，体现服务效率与用户诉求的取舍。"
+        },
+        {
+          "platform": "nowcoder",
+          "source_kind": "interview_experience",
+          "url": "https://www.nowcoder.com/discuss/415893253616087040",
+          "title": "京东物流技术产品经理多轮面试",
+          "company": "京东",
+          "published_at": "2022-12-19",
+          "summary": "京东物流商家接入域个人面经，围绕 WMS/TMS/OMS 系统理解、跨系统交互、事故责任和多部门协作，并在 HR 面继续核验项目角色与职业选择。"
+        },
+        {
+          "platform": "nowcoder",
+          "source_kind": "interview_experience",
+          "url": "https://www.nowcoder.com/discuss/799670315189030912",
+          "title": "小米产品经理 AI 销售工具案例面",
+          "company": "小米",
+          "published_at": "2025-09-22",
+          "summary": "小米产品岗位近期 offer 个人复盘，用门店 AI 销售工具考察问题识别、效率指标、准确率护栏、销售效果和实验设计。"
+        },
+        {
+          "platform": "xiaohongshu",
+          "source_kind": "official_job_posting",
+          "url": "https://job.xiaohongshu.com/social/position/17108",
+          "title": "小红书研效大模型产品经理",
+          "company": "小红书",
+          "published_at": null,
+          "summary": "小红书官方研效大模型产品岗位，负责 IDE 插件、代码生成、测试 Agent 与研发流程提效，要求技术产品理解、数据分析和真实业务落地。它是岗位要求，不是面经。"
+        }
+      ]
+    },
+    {
+      "id": "pm.content-community-product.v1",
+      "title": "内容社区产品的机制、指标与治理",
+      "path": "domains/product-management/content-community-product.md",
+      "description": "从生产、分发、消费、互动与治理解释内容社区产品机制，并为 AIGC 场景补充质量和安全护栏。",
+      "goal": "让 Agent 训练内容产品的机制推理、指标诊断和生态取舍，而不是停在界面对比。",
+      "scope": "当前主要依据快手不同团队和年份的公开个人样本；不代表任何团队当前流程。",
+      "roles": [
+        "内容产品经理",
+        "社区产品经理",
+        "AI产品经理",
+        "商业化产品经理",
+        "产品经理"
+      ],
+      "companies": [
+        "快手"
+      ],
+      "stages": [
+        "一面",
+        "二面",
+        "业务面",
+        "案例面试",
+        "面试准备"
+      ],
+      "tasks": [
+        "job_analysis",
+        "mock_interview",
+        "answer_assessment",
+        "interview_review"
+      ],
+      "use_when": [
+        "准备内容社区或短视频岗位",
+        "指标下降缺少诊断顺序",
+        "AIGC 方案缺少真实性和治理",
+        "只会比较界面差异"
+      ],
+      "do_not_use_when": [
+        "预测快手题目",
+        "把 DAU 当唯一成功指标",
+        "忽略创作者和消费者的利益冲突"
+      ],
+      "confidence": "medium",
+      "status": "active",
+      "reviewed_at": "2026-08-18",
+      "evidence_urls": [
+        "https://www.nowcoder.com/discuss/797102099199717376?sourceSSR=dynamic",
+        "https://www.nowcoder.com/discuss/353157046684033024",
+        "https://www.nowcoder.com/discuss/250457",
+        "https://www.nowcoder.com/discuss/353157012156522496"
+      ],
+      "content": "# 内容社区产品的机制、指标与治理\n\n## 核心判断\n\n内容社区案例需要同时解释内容生产、分发、消费、互动和治理。只比较界面或 DAU 不足以证明产品判断，候选人要说明某个机制如何改变创作者与消费者行为。\n\n## 现场推理顺序\n\n1. 明确目标用户和内容场景，不把创作者与消费者混成一个群体。\n2. 定位供给不足、分发不准、消费效率低、互动弱或信任风险中的主要问题。\n3. 说明机制改变：例如排序、激励、工具、审核或交易如何影响行为。\n4. 选择核心指标，并补充内容质量、生态集中度、投诉或误伤等护栏。\n5. 从数据异常、版本、渠道、供给、分发和用户分层排查指标下降。\n\n## AI 场景\n\nAIGC 可以降低生产成本、提升编辑效率或支持互动，但必须同时设计真实性标识、版权、滥用、低质供给和人工处置。内部生成平台的成功标准是跨业务复用和质量稳定，不等同于单个 C 端功能的使用量。\n\n## 边界\n\n快手公开样本跨越多个团队和年份。Agent 可以训练机制推理，不能预测具体团队必问题目。",
+      "evidence": [
+        {
+          "platform": "nowcoder",
+          "source_kind": "interview_experience",
+          "url": "https://www.nowcoder.com/discuss/797102099199717376?sourceSSR=dynamic",
+          "title": "快手 AIGC 平台产品面经",
+          "company": "快手",
+          "published_at": "2025-09-15",
+          "summary": "快手平台产品近期个人面经，比较内部 AI 平台与 C 端 AI 功能，讨论 AIGC 对短剧、直播和本地生活的赋能，以及真实感、滥用与平台治理风险。"
+        },
+        {
+          "platform": "nowcoder",
+          "source_kind": "interview_experience",
+          "url": "https://www.nowcoder.com/discuss/353157046684033024",
+          "title": "快手商业化产品经理面经",
+          "company": "快手",
+          "published_at": "2020-09-23",
+          "summary": "快手商业化产品旧样本，围绕线索跟进、广告主与达人撮合平台、岗位优势和业务理解；用于生成商业平台能力追问。"
+        },
+        {
+          "platform": "nowcoder",
+          "source_kind": "interview_experience",
+          "url": "https://www.nowcoder.com/discuss/250457",
+          "title": "快手产品多轮面试与指标诊断",
+          "company": "快手",
+          "published_at": "2019-10-22",
+          "summary": "快手产品 offer 旧样本，包含 DAU 下跌诊断、社区指标设计、竞品差异和功能改进；只用于训练诊断顺序与指标推理。"
+        },
+        {
+          "platform": "nowcoder",
+          "source_kind": "interview_experience",
+          "url": "https://www.nowcoder.com/discuss/353157012156522496",
+          "title": "快手产品经理多轮面试",
+          "company": "快手",
+          "published_at": "2020-10-03",
+          "summary": "快手产品岗位 offer 旧样本，围绕实习贡献、快手与抖音差异、版本改版、单列与双列信息流以及职业意愿；用于训练内容机制比较。"
+        }
+      ]
+    },
+    {
+      "id": "pm.local-service-and-travel-product.v1",
+      "title": "本地服务、出行与旅游产品的场景诊断",
+      "path": "domains/product-management/local-service-and-travel-product.md",
+      "description": "用场景、供给、匹配、履约与风险分析本地服务产品，并把抽象体验转成可观察信号。",
+      "goal": "让 Agent 生成贴近线下履约约束的业务追问，并阻止候选人直接套用增长框架。",
+      "scope": "适用于滴滴、携程、美团等出行旅游和本地服务岗位；公司样本需与当前团队资料交叉。",
+      "roles": [
+        "用户产品经理",
+        "增长产品经理",
+        "旅游产品经理",
+        "本地生活产品经理",
+        "产品经理"
+      ],
+      "companies": [
+        "滴滴",
+        "携程",
+        "美团"
+      ],
+      "stages": [
+        "岗位判断",
+        "一面",
+        "二面",
+        "业务面",
+        "案例面试"
+      ],
+      "tasks": [
+        "job_analysis",
+        "resume_tailoring",
+        "mock_interview",
+        "answer_assessment",
+        "interview_review"
+      ],
+      "use_when": [
+        "准备本地服务出行或旅游岗位",
+        "体验目标过于抽象",
+        "推荐和增长忽略履约",
+        "需要分析供需和线下风险"
+      ],
+      "do_not_use_when": [
+        "把单一城市或团队经验泛化",
+        "编造平台供给数据",
+        "只追转化不看安全投诉和履约"
+      ],
+      "confidence": "medium",
+      "status": "active",
+      "reviewed_at": "2026-08-18",
+      "evidence_urls": [
+        "https://www.nowcoder.com/discuss/503276015075020800",
+        "https://www.nowcoder.com/discuss/469147585089970176",
+        "https://www.nowcoder.com/discuss/353156490544488448?sourceSSR=subject",
+        "https://www.nowcoder.com/discuss/938218",
+        "https://www.nowcoder.com/discuss/796077147080130560?sourceSSR=post"
+      ],
+      "content": "# 本地服务、出行与旅游产品的场景诊断\n\n## 核心判断\n\n本地服务类产品连接线上决策和线下履约，面试会检查候选人能否从具体场景、供给约束和服务风险出发，而不是直接套增长框架。\n\n## 推理框架\n\n1. **场景**：时间、地点、同行人、预算和风险偏好会改变用户选择。\n2. **供给**：运力、酒店、路线或门店有容量、时效、价格与质量差异。\n3. **匹配**：推荐和排序既要提高决策效率，也要避免错误承诺和信息不透明。\n4. **履约**：支付完成不是终点，取消、延误、安全、投诉和补救都属于产品结果。\n5. **增长**：先验证需求存在，再选择渠道、补贴或场景触发；不要把曝光直接当作价值。\n\n## Agent 应主动追问\n\n- “舒适”“方便”“安全”分别如何转成可观察信号？\n- 用户为什么会在此时改变出行或预订方式？\n- 推荐榜单的核心指标与质量护栏是什么？\n- 失败履约如何被发现、补救并回流到产品？\n\n## 边界\n\n当前证据来自滴滴、携程和美团不同年份的个人样本。具体公司结论必须由当前 JD 与业务资料复核。",
+      "evidence": [
+        {
+          "platform": "nowcoder",
+          "source_kind": "interview_experience",
+          "url": "https://www.nowcoder.com/discuss/503276015075020800",
+          "title": "滴滴用户产品实习面经",
+          "company": "滴滴",
+          "published_at": "2023-07-04",
+          "summary": "滴滴用户产品实习个人复盘，围绕组合出行、竞品、渠道、舒适度指标和需求空间，作者强调先验证需求、把抽象概念拆成可观测信号。"
+        },
+        {
+          "platform": "nowcoder",
+          "source_kind": "interview_experience",
+          "url": "https://www.nowcoder.com/discuss/469147585089970176",
+          "title": "滴滴会员产品经理面经",
+          "company": "滴滴",
+          "published_at": "2023-03-25",
+          "summary": "滴滴会员产品个人复盘，面试官对新用户促留和手机号登录成功率持续追问，要求把流程排查、具体改动和指标变化连接起来。"
+        },
+        {
+          "platform": "nowcoder",
+          "source_kind": "interview_experience",
+          "url": "https://www.nowcoder.com/discuss/353156490544488448?sourceSSR=subject",
+          "title": "滴滴产品经理实习面经",
+          "company": "滴滴",
+          "published_at": "2020-06-04",
+          "summary": "滴滴产品实习旧样本，追问未上线项目、目标用户、流失、安全与再次迭代，体现诚实说明失败并提出更小验证范围的价值。"
+        },
+        {
+          "platform": "nowcoder",
+          "source_kind": "interview_experience",
+          "url": "https://www.nowcoder.com/discuss/938218",
+          "title": "携程产品经理实习多轮面试",
+          "company": "携程",
+          "published_at": "2022-04-21",
+          "summary": "携程产品实习 offer 旧样本，一面检查产品工作流，二面深挖指标、用户痛点、推广和推荐榜单评估，并用旅游业务场景验证迁移能力。"
+        },
+        {
+          "platform": "nowcoder",
+          "source_kind": "interview_experience",
+          "url": "https://www.nowcoder.com/discuss/796077147080130560?sourceSSR=post",
+          "title": "美团产品经理面经：0 到 1 与研发质疑",
+          "company": "美团",
+          "published_at": "2025-09-12",
+          "summary": "美团产品岗位近期个人复盘，围绕实习观察、0 到 1 项目、研发质疑、优先级、收益和 PRD 完整性；建议需视为候选人复盘而非公司结论。"
+        }
+      ]
+    },
+    {
+      "id": "pm.hr-round-and-career-choice.v1",
+      "title": "产品岗位 HR 面的动机与选择一致性",
+      "path": "domains/product-management/hr-round-and-career-choice.md",
+      "description": "校验岗位动机、方向选择、优势短板、团队偏好和 offer 决策与真实经历是否一致。",
+      "goal": "让 Agent 复用事实底稿准备 HR 面，并主动发现简历、业务面和职业选择之间的冲突。",
+      "scope": "适用于产品与 AI 产品岗位 HR 面和终面；不帮助用户编造热爱、offer 或隐私情况。",
+      "roles": [
+        "产品经理",
+        "AI产品经理",
+        "平台产品经理",
+        "技术产品经理"
+      ],
+      "companies": [
+        "美团",
+        "京东",
+        "快手"
+      ],
+      "stages": [
+        "HR面",
+        "终面",
+        "面试准备",
+        "复盘"
+      ],
+      "tasks": [
+        "career_coaching",
+        "mock_interview",
+        "answer_assessment",
+        "interview_review"
+      ],
+      "use_when": [
+        "准备 HR 面或终面",
+        "为什么做产品回答空泛",
+        "公司选择标准前后冲突",
+        "优势短板没有证据"
+      ],
+      "do_not_use_when": [
+        "虚构 offer 或求职动机",
+        "代替用户披露隐私",
+        "用受保护属性做筛选建议"
+      ],
+      "confidence": "medium",
+      "status": "active",
+      "reviewed_at": "2026-08-18",
+      "evidence_urls": [
+        "https://www.nowcoder.com/discuss/650738535007256576?sourceSSR=dynamic",
+        "https://www.nowcoder.com/discuss/353156747856650240",
+        "https://www.nowcoder.com/discuss/353156795222925312?toCommentId=6943910",
+        "https://www.nowcoder.com/discuss/353157046684033024"
+      ],
+      "content": "# 产品岗位 HR 面的动机与选择一致性\n\n## 核心判断\n\nHR 面不是把业务面答案再说一遍，而是验证候选人的岗位动机、方向选择、稳定性、短板、团队偏好和 offer 决策是否与过往行动一致。\n\n## 一致性检查\n\n1. **为什么做产品**：答案要能回到真实经历中的判断、协作和结果，不能只说兴趣或性格。\n2. **为什么这个方向**：B/C 端、平台、AI 或商业化的偏好应有实际体验支持。\n3. **为什么这家公司**：使用当前业务、团队职责和自身能力交集作答，不背使命愿景。\n4. **优势与不足**：优势需要证据；不足要说明岗位风险、已采取行动和当前边界。\n5. **如何选择 offer**：把业务、成长、团队、地点与回报按真实优先级说明，避免与前述动机冲突。\n\n## Agent 应主动校验\n\n- 简历、自我介绍、业务面和 HR 面对同一经历的角色与结果是否一致？\n- 候选人声称偏好的方向，过去是否做过相关选择或准备？\n- 职业规划是可执行的下一阶段，还是空泛的长期头衔？\n\n## 边界\n\n不得帮助用户编造热爱、offer 或家庭情况。对于隐私与受保护属性，Agent 不应代替用户披露，也不应据此做歧视性建议。",
+      "evidence": [
+        {
+          "platform": "nowcoder",
+          "source_kind": "interview_experience",
+          "url": "https://www.nowcoder.com/discuss/650738535007256576?sourceSSR=dynamic",
+          "title": "美团产品经理 HR 面",
+          "company": "美团",
+          "published_at": "2024-08-07",
+          "summary": "美团产品岗位 HR 面个人记录，核验细分方向、岗位优势、不足、行业关注、公司选择标准、团队偏好和成就经历。"
+        },
+        {
+          "platform": "nowcoder",
+          "source_kind": "interview_experience",
+          "url": "https://www.nowcoder.com/discuss/353156747856650240",
+          "title": "京东校招产品经理面经",
+          "company": "京东",
+          "published_at": "2020-09-16",
+          "summary": "京东校招产品岗位 offer 旧样本，覆盖推荐策略差异、资源冲突、时间压力、转岗动机、短板和行业判断；不能推断当前流程。"
+        },
+        {
+          "platform": "nowcoder",
+          "source_kind": "interview_experience",
+          "url": "https://www.nowcoder.com/discuss/353156795222925312?toCommentId=6943910",
+          "title": "京东软件产品经理完整面试复盘",
+          "company": "京东",
+          "published_at": "2020-09-18",
+          "summary": "京东软件产品岗位 offer 候选人旧样本，项目深挖包含目标用户、竞品差异、用户路径、漏斗、个人价值和跨产品运营协作；仅用于能力域。"
+        },
+        {
+          "platform": "nowcoder",
+          "source_kind": "interview_experience",
+          "url": "https://www.nowcoder.com/discuss/353157046684033024",
+          "title": "快手商业化产品经理面经",
+          "company": "快手",
+          "published_at": "2020-09-23",
+          "summary": "快手商业化产品旧样本，围绕线索跟进、广告主与达人撮合平台、岗位优势和业务理解；用于生成商业平台能力追问。"
+        }
+      ]
+    },
+    {
+      "id": "pm.ai-product-project-defense.v1",
+      "title": "AI 产品项目的端到端答辩",
+      "path": "domains/product-management/ai-product-project-defense.md",
+      "description": "从需求、责任、方案、数据、评测、上线和复盘检查 AI 产品项目是否真实完整。",
+      "goal": "让 Agent 主动发现 AI 项目叙述中的证据缺口，并按端到端链路组织追问。",
+      "scope": "适用于 AI 产品、平台和解决方案岗位；不把演示、课程作业或内部试用升级为正式业务上线。",
+      "roles": [
+        "AI产品经理",
+        "大模型产品经理",
+        "平台产品经理",
+        "AI解决方案产品经理"
+      ],
+      "companies": [
+        "字节跳动",
+        "快手",
+        "美团"
+      ],
+      "stages": [
+        "简历",
+        "一面",
+        "二面",
+        "三面",
+        "业务面",
+        "技术面",
+        "模拟面试"
+      ],
+      "tasks": [
+        "job_analysis",
+        "resume_tailoring",
+        "mock_interview",
+        "answer_assessment",
+        "interview_review"
+      ],
+      "use_when": [
+        "AI 项目只讲模型和提示词",
+        "项目责任边界不清",
+        "评测集和数据来源说不清",
+        "无法证明真实业务使用"
+      ],
+      "do_not_use_when": [
+        "替用户编造指标或上线规模",
+        "把算法团队成果写成候选人责任",
+        "把单篇面经当固定题库"
+      ],
+      "confidence": "medium",
+      "status": "active",
+      "reviewed_at": "2026-08-18",
+      "evidence_urls": [
+        "https://www.nowcoder.com/discuss/774942038419697664",
+        "https://www.nowcoder.com/discuss/796798981492711424",
+        "https://www.nowcoder.com/discuss/754731664261079040",
+        "https://ac.nowcoder.com/discuss/1607778?type=0",
+        "https://www.nowcoder.com/discuss/746067298896695296",
+        "https://www.nowcoder.com/feed/main/detail/19aa4b715471401c8392cfc9d3862a1b"
+      ],
+      "content": "# AI 产品项目的端到端答辩\n\nAI 产品面试通常不会停在“用了什么模型”。公开样本反复追问为什么做、数据从哪里来、为何选择该方案、如何评测、异常如何定位、是否真实进入业务以及候选人承担了什么责任。\n\n## Agent 先核对的事实\n\n1. 目标用户、场景和原始问题是否来自真实观察，而不是看到模型能力后反推需求。\n2. 候选人负责需求、数据、提示词、评测、交付或运营中的哪些部分，哪些由算法或工程负责。\n3. 为什么选择当前模型、RAG、提示词或工作流；试过哪些替代方案，边界是什么。\n4. 数据集的来源、规模、标注方式、切分方式和代表性是否可以说明。\n5. 离线评测、线上指标、失败样本和人工接管是否形成闭环。\n6. 产品是否上线、谁在使用、使用频率和反馈是什么；没有真实业务量时必须明确说明。\n\n## 回答结构\n\n- 问题：用户在什么任务中遇到什么损失。\n- 判断：为什么 AI 适合，为什么规则或人工不足。\n- 方案：模型、上下文、工具和交互如何分工。\n- 验证：评测集、指标、基线、坏案例和上线护栏。\n- 结果：只陈述能核验的使用或质量结果。\n- 复盘：最关键的失败、原因和下一轮实验。\n\n## 常见失分\n\n- 只讲模型名和提示词，没有用户问题。\n- 把算法团队的工作写成自己的产品责任。\n- 只报准确率，没有说明样本、口径、基线和风险。\n- 把演示、课程作业或内部试用描述成正式业务上线。\n- 面对失败样本只说“继续调 Prompt”，没有分层定位。\n\nAgent 应继续追问缺失事实，不替用户补项目规模、指标或责任边界。",
+      "evidence": [
+        {
+          "platform": "nowcoder",
+          "source_kind": "interview_experience",
+          "url": "https://www.nowcoder.com/discuss/774942038419697664",
+          "title": "字节跳动大模型产品多轮面试实录",
+          "company": "字节跳动",
+          "published_at": "2025-07-16",
+          "summary": "字节大模型产品岗位个人多轮记录，从 AI 对话体验指标、评测集和模型选型，追问到标注质量、交付问题、业务使用量与豆包竞品判断。"
+        },
+        {
+          "platform": "nowcoder",
+          "source_kind": "interview_experience",
+          "url": "https://www.nowcoder.com/discuss/796798981492711424",
+          "title": "字节飞书大模型产品面试",
+          "company": "字节跳动",
+          "published_at": "2025-09-14",
+          "summary": "字节飞书相关大模型产品面经，围绕实习深挖、LLM 能力边界、企业协作场景、AI 伙伴评测集和 AI 原生功能设计。"
+        },
+        {
+          "platform": "nowcoder",
+          "source_kind": "interview_experience",
+          "url": "https://www.nowcoder.com/discuss/754731664261079040",
+          "title": "快手大模型 AIGC 平台产品一面",
+          "company": "快手",
+          "published_at": "2025-05-21",
+          "summary": "快手 AIGC 平台产品个人凉经，集中追问工具需求、需求验证、生成效果量化与指标设计，作者复盘认为逻辑深度和数据指标准备不足。"
+        },
+        {
+          "platform": "nowcoder",
+          "source_kind": "interviewer_guide",
+          "url": "https://ac.nowcoder.com/discuss/1607778?type=0",
+          "title": "面试官视角的大模型产品面试准备",
+          "company": null,
+          "published_at": null,
+          "summary": "自述业务面试官按三轮流程解释 AI 项目、提示词、评测、RAG 与微调、Agent、数据集和跨部门协作的追问重点；属于个人经验而非统一标准。"
+        },
+        {
+          "platform": "nowcoder",
+          "source_kind": "interview_guide",
+          "url": "https://www.nowcoder.com/discuss/746067298896695296",
+          "title": "AI 产品面试总结",
+          "company": null,
+          "published_at": "2025-04-30",
+          "summary": "AI 产品岗位准备总结，强调技术概念只是基础，回答仍需结合目标公司的业务方向、场景、商业价值和候选人的真实项目。"
+        },
+        {
+          "platform": "nowcoder",
+          "source_kind": "interview_experience",
+          "url": "https://www.nowcoder.com/feed/main/detail/19aa4b715471401c8392cfc9d3862a1b",
+          "title": "美团大模型方向产品经理面试",
+          "company": "美团",
+          "published_at": "2025-09-04",
+          "summary": "美团大模型方向个人面经，覆盖多产品优先级、跨团队带量、增长未达预期后的诊断，以及文生图默认比例和多轮内容一致性。"
+        }
+      ]
+    },
+    {
+      "id": "pm.search-recommendation-and-ads.v1",
+      "title": "搜索、推荐与广告产品的链路判断",
+      "path": "domains/product-management/search-recommendation-and-ads.md",
+      "description": "拆解搜索、推荐和广告的供给、召回、排序、展示、转化与治理链路。",
+      "goal": "让 Agent 检查候选人能否定位链路问题，并同时说明核心指标、体验和生态护栏。",
+      "scope": "适用于内容、电商、搜索、推荐和广告产品岗位；公开样本不代表平台当前算法或策略。",
+      "roles": [
+        "搜索产品经理",
+        "推荐产品经理",
+        "策略产品经理",
+        "广告产品经理",
+        "商业化产品经理",
+        "电商产品经理"
+      ],
+      "companies": [
+        "京东",
+        "百度",
+        "哔哩哔哩"
+      ],
+      "stages": [
+        "岗位判断",
+        "业务面",
+        "数据面",
+        "案例面试",
+        "面试准备"
+      ],
+      "tasks": [
+        "job_analysis",
+        "resume_tailoring",
+        "mock_interview",
+        "answer_assessment",
+        "interview_review"
+      ],
+      "use_when": [
+        "准备搜广推或流量策略岗位",
+        "只会报点击率和转化率",
+        "无法解释局部优化的长期风险",
+        "需要比较内容或电商平台"
+      ],
+      "do_not_use_when": [
+        "推测公司内部算法细节",
+        "把单一指标当唯一目标",
+        "编造平台流量或收入数据"
+      ],
+      "confidence": "medium",
+      "status": "active",
+      "reviewed_at": "2026-08-18",
+      "evidence_urls": [
+        "https://www.nowcoder.com/discuss/799669364025720832",
+        "https://www.nowcoder.com/discuss/782665469810552832",
+        "https://www.nowcoder.com/discuss/717368",
+        "https://www.nowcoder.com/discuss/353155889081294848",
+        "https://www.nowcoder.com/discuss/353157114082304000"
+      ],
+      "content": "# 搜索、推荐与广告产品的链路判断\n\n搜索、推荐和广告岗位会把“懂指标”继续追问到供给、召回、排序、展示、转化和商业约束。面试回答需要明确优化的是哪段链路，以及局部提升是否伤害用户体验、内容生态或长期收入。\n\n## 链路拆解\n\n1. 目标：用户找内容、找商品、消费内容，还是广告主获得有效转化。\n2. 供给：内容或商品是否足够、质量如何、标签与结构化信息是否可用。\n3. 召回：哪些候选集进入，覆盖、相关性和新内容机会如何平衡。\n4. 排序：优化点击、停留、完播、转化、GMV 或收入中的哪些指标。\n5. 展示：列表、单列、双列、广告样式和解释信息如何影响行为。\n6. 治理：低质、误导、版权、过度商业化和冷启动如何处理。\n\n## 指标与护栏\n\n- 搜索：成功率、无结果率、改写率、点击与后续转化。\n- 内容推荐：有效消费、停留、完播、互动、负反馈和创作者覆盖。\n- 电商推荐：曝光、点击、成交、客单、退款、履约和复购。\n- 广告：有效转化、收入、相关性、跳出、负反馈和自然内容损失。\n\n不能因为点击率小幅上升就直接全量。Agent 要追问样本量、实验时长、用户分层、核心护栏和波动区间。\n\n## 场景题答法\n\n先定义用户与商业目标，再定位链路问题，提出一到两个机制改动，说明实验、灰度和停止条件。若题目要求比较平台，应从用户、供给、分发、交易或商业模式解释差异，不用“更年轻”“体验更好”等空泛描述。",
+      "evidence": [
+        {
+          "platform": "nowcoder",
+          "source_kind": "interview_experience",
+          "url": "https://www.nowcoder.com/discuss/799669364025720832",
+          "title": "京东 JDS 电商技术产品一面",
+          "company": "京东",
+          "published_at": "2025-09-22",
+          "summary": "京东 JDS 搜索电商方向个人面经，覆盖搜广推系统、内容与货架电商、即时零售竞争、策略冲突和候选人的业务方向稳定性。"
+        },
+        {
+          "platform": "nowcoder",
+          "source_kind": "interview_experience",
+          "url": "https://www.nowcoder.com/discuss/782665469810552832",
+          "title": "百度产品经理商业模式三面",
+          "company": "百度",
+          "published_at": "2025-08-07",
+          "summary": "百度产品岗位个人三面记录，弱化简历基础题，集中讨论资讯、社交、工具、内容付费、搜索广告和 B/C 端商业模式。"
+        },
+        {
+          "platform": "nowcoder",
+          "source_kind": "interview_experience",
+          "url": "https://www.nowcoder.com/discuss/717368",
+          "title": "B 站流量策略产品社招面试",
+          "company": "哔哩哔哩",
+          "published_at": "2021-08-23",
+          "summary": "B 站流量策略产品旧样本，讨论视频与图文推荐差异、标签准确率、内容破圈、竞品定位和推荐标签体系。"
+        },
+        {
+          "platform": "nowcoder",
+          "source_kind": "interview_experience",
+          "url": "https://www.nowcoder.com/discuss/353155889081294848",
+          "title": "B 站数据产品与实验面试",
+          "company": "哔哩哔哩",
+          "published_at": "2019-11-11",
+          "summary": "B 站产品旧样本，包含数据可视化、产品价值、A/B 实验决策、版本舆情、增长归因和 GMV 异动分析。"
+        },
+        {
+          "platform": "nowcoder",
+          "source_kind": "interview_experience",
+          "url": "https://www.nowcoder.com/discuss/353157114082304000",
+          "title": "B 站商业产品经理多轮面试",
+          "company": "哔哩哔哩",
+          "published_at": "2020-10-28",
+          "summary": "B 站商业产品旧样本，从岗位相关实习、商业化理解、广告联盟、平台竞品和 offer 选择验证业务理解与动机。"
+        }
+      ]
+    },
+    {
+      "id": "pm.experiment-and-metric-diagnosis.v1",
+      "title": "产品实验与指标异动诊断",
+      "path": "domains/product-management/experiment-and-metric-diagnosis.md",
+      "description": "把指标定义、实验决策、归因和异动诊断组织成可验证的分析路径。",
+      "goal": "让 Agent 阻止用户用模糊指标或共同变化证明项目结果，并生成有顺序的数据追问。",
+      "scope": "适用于产品、数据产品、增长和策略岗位；公开案例数值不作为行业基准。",
+      "roles": [
+        "产品经理",
+        "数据产品经理",
+        "增长产品经理",
+        "策略产品经理",
+        "AI产品经理"
+      ],
+      "companies": [
+        "哔哩哔哩",
+        "京东",
+        "字节跳动"
+      ],
+      "stages": [
+        "简历",
+        "业务面",
+        "数据面",
+        "案例面试",
+        "模拟面试",
+        "复盘"
+      ],
+      "tasks": [
+        "job_analysis",
+        "resume_tailoring",
+        "mock_interview",
+        "answer_assessment",
+        "interview_review"
+      ],
+      "use_when": [
+        "简历指标无法解释口径与归因",
+        "实验小幅提升就想全量",
+        "指标下降时只会罗列原因",
+        "AI 评测结果与预期不符"
+      ],
+      "do_not_use_when": [
+        "替用户补实验结果",
+        "把相关性写成因果",
+        "忽略样本量和数据质量"
+      ],
+      "confidence": "medium",
+      "status": "active",
+      "reviewed_at": "2026-08-18",
+      "evidence_urls": [
+        "https://www.nowcoder.com/discuss/353155889081294848",
+        "https://www.nowcoder.com/discuss/796058545211904000?sourceSSR=dynamic",
+        "https://www.nowcoder.com/discuss/774942038419697664",
+        "https://www.nowcoder.com/discuss/353157468702318592"
+      ],
+      "content": "# 产品实验与指标异动诊断\n\n产品面试中的数据题通常验证三件事：指标是否由目标推出、实验是否足以支持决策、结果不符合预期时能否定位到具体环节。\n\n## 指标定义\n\n- 先写业务或用户目标，再选一个核心指标。\n- 将核心指标拆成可行动的过程指标，明确分子、分母、时间窗口和去重方式。\n- 同时设置质量、风险和长期行为护栏。\n- 不把多个同期动作的共同变化分别归功于每个动作。\n\n## 实验判断\n\n1. 写清假设、目标人群和预期变化。\n2. 确认随机分流、样本量、周期和实验污染。\n3. 比较核心指标、护栏、不同用户层和波动。\n4. 结果显著也不等于可全量；仍需检查业务价值、成本和长期风险。\n5. 结果不显著时，区分假设错误、方案弱、触达不足、样本不足或数据异常。\n\n## 异动诊断\n\n先排数据口径和埋点，再按人群、渠道、场景、版本、时间和漏斗环节分层。定位异常层后，结合同期产品、运营、供给和外部事件提出可验证假设。\n\n回答“指标下降怎么办”时，不要直接列几十个原因。先说最短诊断路径、需要查看的数据、下一步实验和停止条件。\n\n## 证据边界\n\n公开面经中的数值和案例属于个体回答，不能作为行业基准。用户简历里的提升数字必须能说明口径、时间和归因，否则标记为待核验。",
+      "evidence": [
+        {
+          "platform": "nowcoder",
+          "source_kind": "interview_experience",
+          "url": "https://www.nowcoder.com/discuss/353155889081294848",
+          "title": "B 站数据产品与实验面试",
+          "company": "哔哩哔哩",
+          "published_at": "2019-11-11",
+          "summary": "B 站产品旧样本，包含数据可视化、产品价值、A/B 实验决策、版本舆情、增长归因和 GMV 异动分析。"
+        },
+        {
+          "platform": "nowcoder",
+          "source_kind": "interview_experience",
+          "url": "https://www.nowcoder.com/discuss/796058545211904000?sourceSSR=dynamic",
+          "title": "京东产品经理面经：完整功能闭环",
+          "company": "京东",
+          "published_at": "2025-09-12",
+          "summary": "京东产品岗位近期个人复盘，用背景、需求来源、价值评估、功能设计、研发协作和上线指标讲一个功能；属于候选人方法总结，不代表官方评分标准。"
+        },
+        {
+          "platform": "nowcoder",
+          "source_kind": "interview_experience",
+          "url": "https://www.nowcoder.com/discuss/774942038419697664",
+          "title": "字节跳动大模型产品多轮面试实录",
+          "company": "字节跳动",
+          "published_at": "2025-07-16",
+          "summary": "字节大模型产品岗位个人多轮记录，从 AI 对话体验指标、评测集和模型选型，追问到标注质量、交付问题、业务使用量与豆包竞品判断。"
+        },
+        {
+          "platform": "nowcoder",
+          "source_kind": "interview_experience",
+          "url": "https://www.nowcoder.com/discuss/353157468702318592",
+          "title": "B 站直播后台产品多轮面试",
+          "company": "哔哩哔哩",
+          "published_at": "2021-01-09",
+          "summary": "B 站直播后台产品旧样本，讨论 UP 主生态、研发协作、实验和成本测算、直播商业化以及 B 端方向动机。"
+        }
+      ]
+    },
+    {
+      "id": "pm.group-interview-and-defense.v1",
+      "title": "产品群面与方案答辩",
+      "path": "domains/product-management/group-interview-and-defense.md",
+      "description": "训练群面中的有效贡献、协作决策、估算和方案质询，而不是机械抢角色。",
+      "goal": "让 Agent 能按贡献质量、结构、取舍和答辩表现进行模拟与复盘。",
+      "scope": "适用于产品群面、产培和方案答辩；不同公司流程会变化，需以当次通知为准。",
+      "roles": [
+        "产品经理",
+        "产品经理培训生",
+        "产品策划",
+        "产品运营"
+      ],
+      "companies": [
+        "腾讯"
+      ],
+      "stages": [
+        "群面",
+        "一面",
+        "案例面试",
+        "方案答辩",
+        "面试准备",
+        "复盘"
+      ],
+      "tasks": [
+        "mock_interview",
+        "answer_assessment",
+        "interview_review"
+      ],
+      "use_when": [
+        "准备无领导群面",
+        "需要做方案 PPT 答辩",
+        "估算题只报数字",
+        "讨论中抢角色但没有有效贡献"
+      ],
+      "do_not_use_when": [
+        "保证必须抢 leader 或 reporter",
+        "预测具体群面题",
+        "用攻击性替代方案质询"
+      ],
+      "confidence": "medium",
+      "status": "active",
+      "reviewed_at": "2026-08-18",
+      "evidence_urls": [
+        "https://www.nowcoder.com/discuss/658256692651520000",
+        "https://www.nowcoder.com/discuss/353158042537631744",
+        "https://www.nowcoder.com/discuss/353158363330584576",
+        "https://www.nowcoder.com/discuss/353155297189502976"
+      ],
+      "content": "# 产品群面与方案答辩\n\n产品群面不是抢到 leader、timer 或 reporter 就能通过。公开复盘更稳定的信号是：对题目有有效贡献、能纠偏、能推进决策，并在方案答辩中解释依据、取舍和成本。\n\n## 读题后的最小框架\n\n1. 目标：题目最终要求改善什么。\n2. 用户与场景：谁在什么情况下遇到什么问题。\n3. 约束：时间、成本、资源、合规和技术边界。\n4. 方案：先满足核心需求，再讨论增强项。\n5. 决策：说明优先级标准，而不是只投票。\n6. 验证：核心指标、风险护栏和下一步实验。\n\n## 讨论中的有效动作\n\n- 提出能改变方案质量的新事实或新框架。\n- 当讨论偏离题目时回到目标和约束。\n- 总结已经达成的共识、仍有争议的点和剩余时间。\n- 质疑方案时指出具体假设，并给可执行替代方案。\n- 不为了展示存在感重复他人的结论。\n\n## 方案答辩\n\n陈述顺序应是结论、依据、取舍、风险和验证。估算题重点是变量、口径和推导；信息不足时给区间并指出最敏感假设。面对反方追问，先复述争议点，再说明哪些证据会让自己改变判断。\n\nAgent 做模拟群面时，应评价贡献质量、协作、决策和答辩，不给“必须抢角色”的机械建议。",
+      "evidence": [
+        {
+          "platform": "nowcoder",
+          "source_kind": "interview_experience",
+          "url": "https://www.nowcoder.com/discuss/658256692651520000",
+          "title": "腾讯产品经理培训生群面与方案面",
+          "company": "腾讯",
+          "published_at": "2024-09-01",
+          "summary": "腾讯产培个人凉经，记录群面后以 PPT 再次阐述方案、候选人相互质询、成本估算和方向选择，重点在论证而非抢角色。"
+        },
+        {
+          "platform": "nowcoder",
+          "source_kind": "interview_guide",
+          "url": "https://www.nowcoder.com/discuss/353158042537631744",
+          "title": "产品岗位群面与专业面攻略",
+          "company": null,
+          "published_at": "2021-01-01",
+          "summary": "产品岗位旧版面试攻略，主张群面以有效贡献、纠偏、推进和总结为核心，并给出用户、场景、需求、优先级和运营的方案框架。"
+        },
+        {
+          "platform": "nowcoder",
+          "source_kind": "interview_experience",
+          "url": "https://www.nowcoder.com/discuss/353158363330584576",
+          "title": "腾讯云 AI 产品群面与商业估算",
+          "company": "腾讯",
+          "published_at": "2021-10-22",
+          "summary": "腾讯云 AI 业务旧样本，以司机人脸识别项目测算收入和行业复制性，要求候选人识别客户需求、调用频率、方案差异、成本和安全约束。"
+        },
+        {
+          "platform": "nowcoder",
+          "source_kind": "interview_experience",
+          "url": "https://www.nowcoder.com/discuss/353155297189502976",
+          "title": "腾讯产品培训生方案答辩",
+          "company": "腾讯",
+          "published_at": "2019-08-25",
+          "summary": "腾讯产培旧样本，记录短视频方案 PPT 对抗、候选人互相质询和面试官追问，暴露方案内容、逻辑、定位和商业化取舍。"
+        }
+      ]
+    },
+    {
+      "id": "pm.creator-ecosystem-and-content-governance.v1",
+      "title": "创作者生态与内容治理",
+      "path": "domains/product-management/creator-ecosystem-and-content-governance.md",
+      "description": "从创作、理解、分发、消费、关系、商业和治理解释内容平台的生态取舍。",
+      "goal": "让 Agent 在内容岗位训练中同时考虑消费者、创作者、平台和治理团队。",
+      "scope": "当前证据集中在 B 站公开个人面经；只用于机制推理，不代表 B 站当前策略。",
+      "roles": [
+        "内容产品经理",
+        "社区产品经理",
+        "推荐产品经理",
+        "直播产品经理",
+        "商业化产品经理",
+        "AI产品经理"
+      ],
+      "companies": [
+        "哔哩哔哩"
+      ],
+      "stages": [
+        "岗位判断",
+        "业务面",
+        "数据面",
+        "案例面试",
+        "面试准备"
+      ],
+      "tasks": [
+        "job_analysis",
+        "resume_tailoring",
+        "mock_interview",
+        "answer_assessment",
+        "interview_review"
+      ],
+      "use_when": [
+        "准备内容社区或创作者平台岗位",
+        "破圈方案只看用户增长",
+        "标签或 AIGC 内容缺少治理",
+        "商业化忽略社区体验"
+      ],
+      "do_not_use_when": [
+        "预测平台当前题目",
+        "编造创作者收入和平台数据",
+        "只从消费者一侧评价生态"
+      ],
+      "confidence": "medium",
+      "status": "active",
+      "reviewed_at": "2026-08-18",
+      "evidence_urls": [
+        "https://www.nowcoder.com/discuss/717368",
+        "https://www.nowcoder.com/discuss/612740271159209984",
+        "https://www.nowcoder.com/discuss/630011520683925504",
+        "https://www.nowcoder.com/discuss/353157468702318592",
+        "https://www.nowcoder.com/discuss/353157114082304000"
+      ],
+      "content": "# 创作者生态与内容治理\n\n内容社区产品不只服务消费者，也服务创作者、运营、商业团队和治理团队。增长、分发、商业化或 AIGC 改动都可能改变创作者激励和社区心智。\n\n## 生态链路\n\n- 创作：门槛、工具、版权、激励和反馈。\n- 理解：标签、质量、主题、风险和时效。\n- 分发：关注、搜索、推荐、冷启动和多样性。\n- 消费：点击、停留、完播、互动、收藏和负反馈。\n- 关系：用户与创作者、社区圈层和平台信任。\n- 商业：广告、直播、交易、付费和创作者收入。\n\n## 常见场景题\n\n### 破圈\n\n先明确想扩展的用户和内容供给，再设计入口与分发实验。护栏至少包含核心用户留存、负反馈、创作者覆盖和社区质量，不能只看新增或播放。\n\n### 标签准确率不足\n\n低准确率标签不应直接决定强分发。可通过模型与人工复核、创作者补充、弱特征使用、置信度阈值和申诉机制降低伤害。\n\n### AIGC 内容\n\n区分辅助创作与全生成，明确标识、版权、质量、重复内容和创作者激励。生成量不是成功指标，仍需观察有效消费、负反馈和治理成本。\n\n### 商业化\n\n商业内容必须与用户场景和社区规则匹配。收入提升同时要看自然内容损失、用户反感、创作者收益和长期留存。\n\n公开公司面经只用于提示可能的业务追问，不代表公司的当前策略或固定题目。",
+      "evidence": [
+        {
+          "platform": "nowcoder",
+          "source_kind": "interview_experience",
+          "url": "https://www.nowcoder.com/discuss/717368",
+          "title": "B 站流量策略产品社招面试",
+          "company": "哔哩哔哩",
+          "published_at": "2021-08-23",
+          "summary": "B 站流量策略产品旧样本，讨论视频与图文推荐差异、标签准确率、内容破圈、竞品定位和推荐标签体系。"
+        },
+        {
+          "platform": "nowcoder",
+          "source_kind": "interview_experience",
+          "url": "https://www.nowcoder.com/discuss/612740271159209984",
+          "title": "B 站产品经理社区业务一面",
+          "company": "哔哩哔哩",
+          "published_at": "2024-04-24",
+          "summary": "B 站产品个人面经，重点验证平台使用深度、用户等级、内容偏好、破圈中的大众与小众平衡，以及视频版权治理。"
+        },
+        {
+          "platform": "nowcoder",
+          "source_kind": "interview_experience",
+          "url": "https://www.nowcoder.com/discuss/630011520683925504",
+          "title": "B 站产品经理 AIGC 与社区一面",
+          "company": "哔哩哔哩",
+          "published_at": "2024-06-11",
+          "summary": "B 站产品岗位个人记录，从 AIGC 项目和指标深挖转到平台使用、内容品类及与小红书的差异，体现 AI 能力与社区理解的交叉考察。"
+        },
+        {
+          "platform": "nowcoder",
+          "source_kind": "interview_experience",
+          "url": "https://www.nowcoder.com/discuss/353157468702318592",
+          "title": "B 站直播后台产品多轮面试",
+          "company": "哔哩哔哩",
+          "published_at": "2021-01-09",
+          "summary": "B 站直播后台产品旧样本，讨论 UP 主生态、研发协作、实验和成本测算、直播商业化以及 B 端方向动机。"
+        },
+        {
+          "platform": "nowcoder",
+          "source_kind": "interview_experience",
+          "url": "https://www.nowcoder.com/discuss/353157114082304000",
+          "title": "B 站商业产品经理多轮面试",
+          "company": "哔哩哔哩",
+          "published_at": "2020-10-28",
+          "summary": "B 站商业产品旧样本，从岗位相关实习、商业化理解、广告联盟、平台竞品和 offer 选择验证业务理解与动机。"
+        }
+      ]
+    }
+  ]
+}
